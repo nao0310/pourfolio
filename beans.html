@@ -16,39 +16,45 @@
 </head>
 <body>
   <main class="with-bottom-bar">
-    <p class="crumb"><a href="./">ホーム</a></p>
     <h1>豆と在庫</h1>
-    <!-- 豆の一覧がすぐ見えるよう、ほかの機能は小さなリンクの並びにする（2-8の31番） -->
-    <nav class="mini-links" aria-label="豆と在庫のほかの機能">
-      <a href="order-import.html">注文メール</a>
-      <a href="shopping.html">買い物リスト</a>
-      <a href="wishlist.html">気になる豆</a>
-      <a href="cost.html">コスト</a>
-      <a href="shops.html">店の台帳</a>
-      <a href="gift.html">おすそ分け</a>
-      <a href="compare.html">実験</a>
-    </nav>
     <p id="registeredMsg" class="ok" role="status" hidden></p>
 
     <div id="list" aria-live="polite"><p class="muted">読み込み中…</p></div>
 
-    <label class="check-row">
+    <label class="check-row" id="finishedRow" hidden>
       <input type="checkbox" id="showFinished">
       <span>飲み切りの豆も表示する <span class="muted" id="finishedCount"></span></span>
     </label>
 
-    <div class="card">
-      <h2>残り杯数の計算</h2>
-      <p class="muted">1杯に使う粉の量です。残り杯数と「1杯淹れた」の初期値に使います。</p>
-      <form id="doseForm" class="inline-form">
-        <label class="field compact">
-          <span class="label">1杯の粉の量</span>
-          <span class="with-unit"><input type="text" inputmode="decimal" id="dose" autocomplete="off"><span>g</span></span>
-        </label>
-        <button class="btn secondary" type="submit">保存する</button>
-      </form>
-      <p id="doseMsg" role="status"></p>
-    </div>
+    <!-- 豆の一覧を先に見せ、ほかの機能は下にまとめる（2-8の31番、D-190） -->
+    <section class="card nav-card">
+      <h2>豆を買う</h2>
+      <div class="list">
+        <a class="list-row" href="shopping.html"><span class="list-row-main"><span class="list-row-title">買い物リスト</span><span class="muted">いつ・何を注文するか</span></span></a>
+        <a class="list-row" href="wishlist.html"><span class="list-row-main"><span class="list-row-title">気になる豆</span><span class="muted">次に買うかもしれない豆のメモ</span></span></a>
+        <a class="list-row" href="order-import.html"><span class="list-row-main"><span class="list-row-title">注文メールから登録</span><span class="muted">珈琲問屋のメールを貼り付ける</span></span></a>
+      </div>
+    </section>
+
+    <section class="card nav-card">
+      <h2>記録と設定</h2>
+      <div class="list">
+        <a class="list-row" href="gift.html"><span class="list-row-main"><span class="list-row-title">おすそ分け</span></span></a>
+        <a class="list-row" href="shops.html"><span class="list-row-main"><span class="list-row-title">店の台帳</span></span></a>
+      </div>
+      <details class="sub-action" id="doseDetails">
+        <summary>1杯の粉の量<span class="muted sum-note num" id="doseNow"></span></summary>
+        <p class="muted">残り杯数と「1杯淹れた」の初期値に使います。</p>
+        <form id="doseForm" class="inline-form">
+          <label class="field compact">
+            <span class="label visually-hidden">1杯の粉の量</span>
+            <span class="with-unit"><input type="text" inputmode="decimal" id="dose" autocomplete="off"><span>g</span></span>
+          </label>
+          <button class="btn secondary" type="submit">保存する</button>
+        </form>
+        <p id="doseMsg" role="status"></p>
+      </details>
+    </section>
 
     <div class="bottom-bar">
       <a class="btn block" href="bean-edit.html">＋ 豆を登録する</a>

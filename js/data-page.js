@@ -281,6 +281,12 @@ if (autosaveSupported()) {
 }
 
 $('appVersionLabel').textContent = versionLabel(APP_VERSION);
+$('versionNow').textContent = versionLabel(APP_VERSION);
+// 「更新履歴」のリンク（data.html#version）から来たら、その所を開いて見せる
+if (location.hash === '#version') {
+  $('version').open = true;
+  $('version').scrollIntoView({ block: 'start' });
+}
 renderChangelog();
 setupKeyboardCheck({ input: $('kbCheckInput'), output: $('kbCheckOut') }); // キーボードの点検（3.6.4）
 // 準備がいつまでも終わらないときも「確かめています…」のままにせず、5秒で今の状況を出す（2-8の49番）

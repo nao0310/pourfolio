@@ -58,152 +58,151 @@
       </div>
     </div>
 
-    <!-- いつもの1杯（X15）：今の時間帯によく淹れる豆＋レシピ -->
-    <section class="card usual-card" id="usualCard" hidden>
-      <a class="btn block usual-btn" id="usualLink">
-        <span class="usual-label" id="usualLabel">いつもの1杯で淹れる</span>
-        <span class="usual-what" id="usualWhat"></span>
-      </a>
-      <p class="hint" id="usualWhy"></p>
-    </section>
-
-    <!-- 今日の1杯 -->
-    <section class="card" id="todayCard">
-      <h2>今日の1杯</h2>
+    <!-- 今日の1杯：主役は1つ（提案 → おすすめ → 前回と同じ の順で、ある物）。いつもの1杯（X15）・前回と同じは下に小さく並べる（D-190） -->
+    <section class="card hero-card" id="todayCard">
+      <div class="sec-head">
+        <h2>今日の1杯</h2>
+        <a href="today.html" id="todayMore" hidden>ほかの候補</a>
+      </div>
+      <p class="hero-name" id="pickName" hidden></p>
       <p class="muted" id="todayText">読み込み中…</p>
       <p class="today-suggest" id="todaySuggest" hidden></p>
-      <!-- 今日の1杯（F3）の1位 -->
-      <div class="today-pick" id="todayPick" hidden>
-        <p class="today-suggest" id="pickName"></p>
-        <ul class="reason-list" id="pickReasons"></ul>
-        <p class="hint" id="pickMood"></p>
-      </div>
-      <div class="stack" id="todayActions"></div>
+      <div id="todayMain"></div>
+      <div class="quick-grid" id="todayQuick" hidden></div>
     </section>
 
-    <!-- お知らせ（版・ホーム画面に追加・書き出し・自動保存）は「淹れる」のあとに置く。上に積むと主な操作が画面2つ分下になるため（総仕上げの63番） -->
-    <!-- 更新のあとに一度だけ出す「Ver ○ になりました」 -->
-    <div class="card whatsnew-card" id="whatsNewCard" hidden>
-      <p><strong id="whatsNewTitle"></strong></p>
-      <ul id="whatsNewList"></ul>
-      <div class="row">
-        <button class="btn secondary" type="button" id="whatsNewClose">閉じる</button>
-        <a class="link-more" href="data.html">更新履歴</a>
+    <!-- お知らせ：1件1行で1枚のカードにまとめ、押すと中身が開く（D-190）。「淹れる」のあとに置く（D-182）。出す物がなければカードごと隠す -->
+    <section class="card notices" id="notices" aria-label="お知らせ" hidden>
+      <!-- ホーム画面に追加していないときの警告（iPhone・iPad のブラウザ。spec 10.2）。記録が消えるおそれがあるので開いて出す -->
+      <div class="notice warn" id="installCard" hidden>
+        <details open>
+          <summary>ホーム画面に追加して使ってください</summary>
+          <p>このままSafariで使うと、7日ほど開かなかったときに<strong>記録が消えることがあります</strong>。ホーム画面のアプリなら消えません。</p>
+          <ol class="install-steps">
+            <li>画面の下（iPadは上）の<strong>共有ボタン</strong>（四角から上向きの矢印）を押す</li>
+            <li>「<strong>ホーム画面に追加</strong>」を押す（見つからなければ、下に動かすか「その他」の中）</li>
+            <li>右上の「追加」を押し、ホーム画面の<strong>Pourfolio</strong>から開く</li>
+          </ol>
+        </details>
       </div>
-    </div>
 
-    <!-- ホーム画面に追加していないときの警告（iPhone・iPad のブラウザ。spec 10.2） -->
-    <div class="card install-card" id="installCard" hidden>
-      <p><strong>ホーム画面に追加して使ってください</strong></p>
-      <p>このままSafariで使うと、7日ほど開かなかったときに<strong>記録が消えることがあります</strong>。ホーム画面のアプリなら消えません。</p>
-      <ol class="install-steps">
-        <li>画面の下（iPadは上）の<strong>共有ボタン</strong>（四角から上向きの矢印）を押す</li>
-        <li>「<strong>ホーム画面に追加</strong>」を押す（見つからなければ、下に動かすか「その他」の中）</li>
-        <li>右上の「追加」を押し、ホーム画面の<strong>Pourfolio</strong>から開く</li>
-      </ol>
-    </div>
-
-    <!-- 保存の促し（G2） -->
-    <div class="card backup-card" id="backupCard" hidden>
-      <p><strong>記録を書き出しましょう</strong></p>
-      <p class="muted" id="backupReason"></p>
-      <div class="row">
-        <a class="btn secondary" href="data.html">書き出す</a>
+      <!-- 自動ファイル保存（X1、PC）が止まっているとき -->
+      <div class="notice warn" id="autosaveCard" hidden>
+        <details>
+          <summary>自動ファイル保存が止まっています</summary>
+          <p class="muted" id="autosaveText"></p>
+          <div class="row">
+            <button class="btn secondary" type="button" id="autosaveResume">再開する</button>
+          </div>
+        </details>
       </div>
-    </div>
 
-    <!-- 自動ファイル保存（X1、PC）が止まっているとき -->
-    <div class="card backup-card" id="autosaveCard" hidden>
-      <p><strong>自動ファイル保存が止まっています</strong></p>
-      <p class="muted" id="autosaveText"></p>
-      <div class="row">
-        <button class="btn secondary" type="button" id="autosaveResume">再開する</button>
+      <!-- 保存の促し（G2） -->
+      <div class="notice warn" id="backupCard" hidden>
+        <details>
+          <summary>記録を書き出しましょう</summary>
+          <p class="muted" id="backupReason"></p>
+          <div class="row">
+            <a class="btn secondary" href="data.html">書き出す</a>
+          </div>
+        </details>
       </div>
-    </div>
 
-    <!-- 暑い日（X16）：今日の最高気温が線以上ならアイスをすすめる -->
-    <section class="card" id="hotCard" hidden>
-      <h2 id="hotTitle">今日は暑い日です</h2>
-      <p class="muted" id="hotText"></p>
-      <div class="row">
-        <a class="btn" id="hotLink" href="brew.html?from=last&amp;iced=1">急冷アイスで淹れる</a>
+      <!-- 在庫アラート -->
+      <div class="notice alert" id="alertCard" hidden>
+        <details>
+          <summary id="alertTitle">在庫アラート</summary>
+          <ul class="plain-list" id="alerts"></ul>
+        </details>
+      </div>
+
+      <!-- 買い足しの目安（C5）：注文の目安日が近いときだけ -->
+      <div class="notice alert" id="restockCard" hidden>
+        <details>
+          <summary id="restockTitle"></summary>
+          <p class="muted" id="restockText"></p>
+          <div class="row">
+            <a class="btn secondary" href="shopping.html">買い物リスト</a>
+          </div>
+        </details>
+      </div>
+
+      <!-- 器具のお手入れ（D4）：時期が来たものだけ。「済んだ」か「3日後に」で消える -->
+      <div class="notice" id="mtCard" hidden>
+        <details>
+          <summary>お手入れの時期です</summary>
+          <ul class="mt-list" id="mtList"></ul>
+        </details>
+      </div>
+
+      <!-- 暑い日（X16）：今日の最高気温が線以上ならアイスをすすめる -->
+      <div class="notice" id="hotCard" hidden>
+        <details>
+          <summary id="hotTitle">今日は暑い日です</summary>
+          <p class="muted" id="hotText"></p>
+          <div class="row">
+            <a class="btn secondary" id="hotLink" href="brew.html?from=last&amp;iced=1">急冷アイスで淹れる</a>
+          </div>
+        </details>
+      </div>
+
+      <!-- 季節の変わり目（X20）：去年の同じ季節の好み -->
+      <div class="notice" id="seasonCard" hidden>
+        <details>
+          <summary id="seasonTitle">季節が変わりました</summary>
+          <p class="muted" id="seasonText"></p>
+          <div class="row">
+            <a class="btn secondary" href="life.html">季節ごとの好みを見る</a>
+            <a class="btn secondary" href="recipes.html">レシピを見直す</a>
+          </div>
+        </details>
+      </div>
+
+      <!-- 年間まとめ（X5）：12月〜1月 -->
+      <div class="notice" id="wrappedCard" hidden>
+        <details>
+          <summary id="wrappedTitle">今年のまとめができました</summary>
+          <p class="muted">1年の杯数・飲んだ産地・ベスト・成長・提案の効果を、カードで振り返れます。</p>
+          <div class="row">
+            <a class="btn secondary" id="wrappedLink" href="wrapped.html">年間まとめを見る</a>
+          </div>
+        </details>
+      </div>
+
+      <!-- 更新のあとに一度だけ出す「Ver ○ になりました」 -->
+      <div class="notice whatsnew-card" id="whatsNewCard" hidden>
+        <details>
+          <summary id="whatsNewTitle"></summary>
+          <ul id="whatsNewList"></ul>
+          <div class="row">
+            <button class="btn secondary" type="button" id="whatsNewClose">閉じる</button>
+            <a class="link-more" href="data.html#version">更新履歴</a>
+          </div>
+        </details>
       </div>
     </section>
 
-    <!-- 季節の変わり目（X20）：去年の同じ季節の好み -->
-    <section class="card" id="seasonCard" hidden>
-      <h2 id="seasonTitle">季節が変わりました</h2>
-      <p class="muted" id="seasonText"></p>
-      <div class="row">
-        <a class="btn secondary" href="life.html">季節ごとの好みを見る</a>
-        <a class="btn secondary" href="recipes.html">レシピを見直す</a>
-      </div>
-    </section>
-
-    <!-- 年間まとめ（X5）：12月〜1月 -->
-    <section class="card" id="wrappedCard" hidden>
-      <h2 id="wrappedTitle">今年のまとめができました</h2>
-      <p class="muted">1年の杯数・飲んだ産地・ベスト・成長・提案の効果を、カードで振り返れます。</p>
-      <div class="row">
-        <a class="btn" id="wrappedLink" href="wrapped.html">年間まとめを見る</a>
-      </div>
-    </section>
-
-    <!-- カフェイン・タイムキーパー（X17） -->
-    <section class="card caffeine-card" id="cafCard" hidden>
-      <div class="sec-head">
-        <h2>カフェイン</h2>
-        <a href="today.html">控える時刻</a>
-      </div>
-      <p class="num" id="cafMain"></p>
-      <div class="caf-meter" role="img" id="cafMeter"><span class="caf-fill" id="cafFill"></span></div>
-      <p class="muted" id="cafSub"></p>
-    </section>
-
-    <p><a class="btn secondary block" href="scan.html">QRを読む（キャニスター・共有レシピ）</a></p>
-
-    <!-- 在庫アラート -->
-    <section class="card alert-card" id="alertCard" hidden>
-      <h2>在庫アラート</h2>
-      <ul class="plain-list" id="alerts"></ul>
-    </section>
-
-    <!-- 買い足しの目安（C5）：注文の目安日が近いときだけ -->
-    <section class="card alert-card" id="restockCard" hidden>
-      <h2 id="restockTitle"></h2>
-      <p class="muted" id="restockText"></p>
-      <div class="row">
-        <a class="btn secondary" href="shopping.html">買い物リスト</a>
-      </div>
-    </section>
-
-    <!-- 器具のお手入れ（D4）：時期が来たものだけ。「済んだ」か「3日後に」で消える -->
-    <section class="card alert-card" id="mtCard" hidden>
-      <h2>お手入れの時期です</h2>
-      <ul class="mt-list" id="mtList"></ul>
-    </section>
-
-    <!-- 豆ごとの飲み頃 -->
+    <!-- 豆ごとの飲み頃（多いときは3つまで。残りは「豆と在庫」で） -->
     <section class="card">
       <div class="sec-head">
         <h2>豆の飲み頃</h2>
-        <a href="beans.html">豆と在庫</a>
+        <a href="beans.html" id="beansMore">豆と在庫</a>
       </div>
       <div id="beanBands"></div>
     </section>
+
+    <!-- カフェイン・タイムキーパー（X17） -->
+    <a class="card caffeine-card" id="cafCard" href="today.html" hidden>
+      <span class="num" id="cafMain"></span>
+      <span class="caf-meter" role="img" id="cafMeter"><span class="caf-fill" id="cafFill"></span></span>
+      <span class="muted" id="cafSub"></span>
+    </a>
 
     <!-- 直近の抽出 -->
     <section class="card">
       <h2>直近の抽出の記録</h2>
       <ul class="plain-list" id="recent"></ul>
     </section>
-
-    <!-- 入口は下のタブ（D-063）。分析だけはここからも開ける -->
-    <p><a class="btn secondary block" href="analysis.html">分析を見る</a></p>
-
-    <p class="muted" id="lastBackup"></p>
-    <p class="muted" id="mode"></p>
-    <p class="muted" id="appVersion"></p>
   </main>
   <!-- tabbar：npm run sw が書き込む（手で直さない） -->
   <nav class="tabbar" aria-label="メニュー">

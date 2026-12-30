@@ -177,7 +177,7 @@ select + input[type="text"] { margin-top: 8px; }
 .inline-form { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; }
 .inline-form .btn { flex: 0 0 auto; }
 .check-row { display: flex; gap: 10px; align-items: center; min-height: 48px; }
-.check-row input { width: 24px; height: 24px; }
+.check-row input { flex: 0 0 24px; width: 24px; height: 24px; }
 
 /* 選択チップ（ラジオボタン） */
 .chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
@@ -282,8 +282,13 @@ label.label { display: block; font-weight: 600; margin-bottom: 4px; }
 .pour-row { border-top: 1px solid var(--line); padding: 10px 0; }
 .pour-row:first-child { border-top: 0; }
 .pour-head { display: flex; justify-content: space-between; gap: 8px; font-weight: 600; }
-.pour-sec { margin-top: 6px; max-width: 22rem; }
-.pour-sec .label { font-size: 0.85rem; }
+.pour-sec { margin-top: 6px; }
+/* 「注ぐ秒数」の見出しと±を1行に並べて、1投の高さを詰める（D-190） */
+.pour-sec > div { display: flex; align-items: center; gap: 8px; }
+.pour-sec .label { flex: 0 0 auto; margin: 0; font-size: 0.85rem; }
+.pour-sec .stepper { flex: 1; min-width: 0; }
+.pour-sec .step-btn { flex: 0 0 44px; height: 44px; font-size: 1.3rem; }
+.pour-sec .stepper input { min-height: 44px; font-size: 1.05rem; }
 .pour-sec .flow { display: block; margin-top: 2px; font-size: 0.9rem; }
 .pour-inputs { display: grid; grid-template-columns: 1fr 1fr 1.2fr auto; gap: 6px; align-items: end; margin-top: 4px; }
 .mini { display: flex; flex-direction: column; min-width: 0; font-size: 0.8rem; color: var(--muted); }
@@ -293,8 +298,6 @@ label.label { display: block; font-weight: 600; margin-bottom: 4px; }
 /* レシピの一覧 */
 .section-title { margin-top: 24px; }
 .num-line { font-variant-numeric: tabular-nums; font-weight: 600; margin-top: 4px; }
-.card-actions { display: grid; grid-template-columns: 2fr 1fr; gap: 10px; margin-top: 12px; }
-.card-actions .btn { text-align: center; }
 .fav-btn { flex: 0 0 48px; height: 48px; border: 0; background: transparent; color: var(--muted); font-size: 1.6rem; cursor: pointer; }
 .fav-btn.on { color: var(--stage-past); }
 .last-card { border: 2px solid var(--accent); }
@@ -459,7 +462,6 @@ body.timer-on { overflow: hidden; }
 .home-head { display: flex; align-items: center; gap: 12px; margin-bottom: 4px; }
 .home-head h1 { margin: 0; }
 .logo-sm { width: 44px; height: 44px; border-radius: 10px; }
-.backup-card { border: 2px solid var(--stage-past); }
 .alert-card { border: 2px solid var(--stage-useSoon); }
 .stack { display: grid; gap: 10px; margin-top: 12px; }
 .btn.block { display: flex; width: 100%; text-align: center; }
@@ -492,8 +494,6 @@ body.timer-on { overflow: hidden; }
 .band-seg.stage-useSoon { background: var(--stage-useSoon); }
 .band-mark { position: absolute; top: -5px; width: 4px; height: 22px; margin-left: -2px; border-radius: 2px; background: var(--fg); }
 .band-meta { display: flex; gap: 12px; flex-wrap: wrap; align-items: baseline; }
-.home-menu { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 16px 0; }
-.home-menu .btn { text-align: center; }
 /* 指で押しやすく（押せる高さを44px以上に。1-7の全体確認） */
 .crumb a { display: inline-block; padding: 10px 12px 10px 0; min-width: 44px; min-height: 44px; box-sizing: border-box; } /* 短い戻るリンクも44px（総仕上げの93番） */
 p > a:not(.btn):only-child { display: inline-block; padding: 11px 0; }
@@ -526,8 +526,6 @@ p > a:not(.btn):only-child { display: inline-block; padding: 11px 0; }
 }
 
 /* ホーム画面に追加していないときの警告（2-1） */
-.install-card { border: 2px solid var(--danger); }
-.install-card p { margin: 0 0 8px; }
 .install-steps { margin: 8px 0 0; padding-left: 1.4em; line-height: 1.6; }
 .install-steps li { margin: 4px 0; }
 
@@ -547,8 +545,6 @@ p > a:not(.btn):only-child { display: inline-block; padding: 11px 0; }
 .update-bar .btn { flex: none; }
 
 /* Ver（2-2） */
-.whatsnew-card { border: 2px solid var(--accent); }
-.whatsnew-card p { margin: 0; }
 .whatsnew-card ul { margin: 8px 0 0; padding-left: 1.3em; line-height: 1.6; }
 .whatsnew-card .row { align-items: center; }
 .link-more { color: var(--accent); display: inline-block; padding: 12px 4px; }
@@ -579,7 +575,7 @@ p > a:not(.btn):only-child { display: inline-block; padding: 11px 0; }
 .import-sub { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 8px; }
 .import-sub select { min-height: 44px; font: inherit; padding: 6px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--fg); }
 .top-links { margin: 0 0 8px; }
-.paste-card summary { cursor: pointer; color: var(--accent); font-weight: 700; padding: 6px 0; min-height: 44px; display: flex; align-items: center; }
+.paste-card summary { cursor: pointer; font-weight: 700; padding: 6px 0; min-height: 44px; display: flex; align-items: center; }
 .paste-card textarea, #mail { width: 100%; box-sizing: border-box; font: inherit; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--fg); }
 
 /* ---- 2-3 冷凍・コスト・台帳 ---- */
@@ -609,8 +605,9 @@ p > a:not(.btn):only-child { display: inline-block; padding: 11px 0; }
 .fav-btn { flex: 0 0 auto; min-width: 48px; min-height: 48px; border: 0; background: transparent; color: var(--accent); font-size: 1.8rem; line-height: 1; cursor: pointer; }
 
 /* 抽出前チェック（A5） */
-.precheck { display: grid; grid-template-columns: 1fr; gap: 2px; }
+.precheck { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
 .precheck-item > span { display: flex; flex-direction: column; }
+.precheck-item strong { font-size: 0.95rem; }
 .precheck-hint { line-height: 1.3; }
 
 /* 詳細評価（B3） */
@@ -866,14 +863,11 @@ body.timer-on .tabbar { display: none; }
 p.label { font-weight: 600; margin: 12px 0 6px; }
 .adjust-ice { margin-top: 8px; }
 .adjust-ice > span { display: flex; flex-direction: column; }
-.today-pick { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line); }
 .cutoff-row { align-items: center; margin-top: 0; }
 .cutoff-row input { flex: 1; min-width: 0; }
 .ai-text { width: 100%; font-family: inherit; font-size: 0.85rem; line-height: 1.4; }
 
 /* ---- 2-7 書き出しと共有 ---- */
-/* レシピ帳のカード：3つ目のボタン（共有・印刷）は下の段いっぱい */
-.card-actions .btn:nth-child(3) { grid-column: 1 / -1; }
 
 /* QR（白地に黒で固定。ダーク表示でもカメラで読めるように） */
 .qr-box { display: flex; justify-content: center; margin: 12px 0; }
@@ -889,18 +883,12 @@ textarea#link { width: 100%; box-sizing: border-box; font-size: 0.85rem; }
 .scan-view video { width: 100%; height: 100%; object-fit: cover; display: block; }
 .scan-frame { position: absolute; inset: 15%; border: 3px solid rgba(255, 255, 255, 0.85); border-radius: 12px; box-shadow: 0 0 0 999px rgba(0, 0, 0, 0.25); }
 
-/* いつもの1杯（X15） */
-.usual-card { padding: 12px; }
-.btn.usual-btn { display: flex; flex-direction: column; align-items: center; gap: 2px; padding-top: 12px; padding-bottom: 12px; }
-.usual-label { font-size: 1.15rem; font-weight: 700; }
-.usual-what { font-size: 0.95rem; opacity: 0.9; overflow-wrap: anywhere; text-align: center; }
-.usual-card .hint { margin: 8px 0 0; text-align: center; }
-
 /* カフェイン・タイムキーパー（X17） */
 .caf-meter { height: 12px; border-radius: 6px; background: var(--line); overflow: hidden; margin: 6px 0; }
 .caf-fill { display: block; height: 100%; width: 0; background: var(--ok); transition: width 0.3s; }
 .caf-fill.over { background: var(--stage-past); }
-.caffeine-card p { margin: 4px 0; }
+.caffeine-card { display: block; color: inherit; text-decoration: none; }
+.caffeine-card > * { display: block; }
 
 /* 抽出レポートの画像（X3） */
 .brew-image { display: block; width: 100%; height: auto; margin: 12px 0; border: 1px solid var(--line); border-radius: 8px; }
@@ -965,9 +953,8 @@ h2 .term-help, h1 .term-help { margin-top: -10px; margin-bottom: -10px; }
 /* 用語辞典（glossary.html） */
 .glossary-index { display: flex; flex-wrap: wrap; gap: 0 4px; }
 .glossary-index a, .glossary-see a { min-width: 44px; justify-content: center; }
-.glossary-term { scroll-margin-top: 12px; border-top: 1px solid var(--line); padding: 10px 0; }
+.glossary-term { scroll-margin-top: 12px; border-top: 1px solid var(--line); padding: 4px 0; }
 .glossary-term:first-of-type { border-top: none; }
-.glossary-term h3 { margin: 0 0 4px; font-size: 1.1rem; }
 .glossary-term p { margin: 4px 0; }
 .glossary-term:target { background: color-mix(in srgb, var(--accent) 12%, transparent); border-radius: 8px; padding: 10px 8px; margin: 0 -8px; }
 .glossary-app { border-left: 3px solid var(--accent); padding-left: 8px; }
@@ -1056,6 +1043,82 @@ h2 .term-help, h1 .term-help { margin-top: -10px; margin-bottom: -10px; }
 .wr-count { font-size: 1.05rem; }
 .wr-image { margin-top: 12px; }
 .wr-image .stack { margin-top: 0; }
+
+/* ---- 4-4 画面の整理（D-190）---- */
+/* カードの中の小見出しは、カードの題（h2）より小さく */
+h3 { font-size: 1.05rem; margin: 16px 0 4px; }
+
+/* 畳んである所は、右の「∨」で押せると分かるようにする（開くと上向き） */
+details > summary { list-style: none; gap: 8px; }
+details > summary::-webkit-details-marker { display: none; }
+details > summary::after {
+  content: ""; flex: 0 0 auto; width: 9px; height: 9px; margin: -4px 6px 0 auto;
+  border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg);
+}
+details[open] > summary::after { transform: rotate(-135deg); margin-top: 4px; }
+details > summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 8px; }
+.sum-note { font-weight: 400; margin-left: auto; text-align: right; }
+.sum-note + *, details > summary:has(.sum-note)::after { margin-left: 4px; }
+
+/* 畳んだ見出しの2行目（結果の一言） */
+.sum-main { display: flex; flex-direction: column; min-width: 0; padding: 6px 0; line-height: 1.4; }
+.sum-sub { font-weight: 400; }
+
+/* たまに使う物をまとめたカード：1行ずつ畳む */
+.fold-list { padding-top: 6px; padding-bottom: 6px; }
+.fold-list > details, .fold-list > .fold-item > details { border-top: 1px solid var(--line); }
+.fold-list > details:first-of-type, .fold-list > h2 + details { border-top: 0; }
+.fold-list > h2 { margin-top: 10px; }
+.fold-list > details > summary { min-height: 52px; }
+.fold-list > details[open] { padding-bottom: 14px; }
+.fold-list > details[open] > summary { margin-bottom: 4px; }
+details.card { padding-top: 6px; padding-bottom: 6px; }
+details.card > summary { min-height: 48px; }
+details.card[open] { padding-bottom: 16px; }
+details.card[open] > summary { margin-bottom: 4px; }
+/* 畳んだカードが続くときは、間を詰めて1つのまとまりに見せる */
+details.card + details.card { margin-top: -8px; }
+
+/* 一覧の行は、右の「›」でほかの画面へ移ると分かるようにする */
+a.list-row::after { content: ""; flex: 0 0 auto; width: 8px; height: 8px; margin-right: 4px; border-right: 2px solid var(--muted); border-top: 2px solid var(--muted); transform: rotate(45deg); }
+.list-row-main { flex: 1; }
+.nav-card { padding-top: 12px; padding-bottom: 4px; }
+.nav-card h2 { font-size: 0.95rem; color: var(--muted); }
+
+/* 1枚のカードの中の、いちばん下の幅いっぱいのボタン */
+.stack-btn { margin-top: 12px; }
+.danger-text { color: var(--danger); }
+
+/* ホーム */
+.hero-card { border: 2px solid var(--accent); }
+.hero-card .sec-head h2 { font-size: 1rem; color: var(--muted); }
+.hero-name { font-size: 1.35rem; font-weight: 700; line-height: 1.3; margin: 0 0 2px; }
+.hero-card .btn.block { margin-top: 12px; min-height: 56px; font-size: 1.15rem; }
+.quick-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+.quick-btn { display: flex; flex-direction: column; justify-content: center; min-width: 0; min-height: 56px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); color: inherit; text-decoration: none; line-height: 1.35; }
+.quick-btn:only-child, .quick-btn:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.quick-btn:active { opacity: 0.7; }
+.quick-label { font-weight: 600; color: var(--accent); }
+.quick-what { font-size: 0.85rem; color: var(--muted); overflow-wrap: anywhere; }
+
+/* ホームのお知らせ（1件1行） */
+.notices { padding-top: 4px; padding-bottom: 4px; }
+.notice { position: relative; }
+.notice:not([hidden]) ~ .notice { border-top: 1px solid var(--line); }
+.notice > details > summary { min-height: 52px; line-height: 1.35; padding-left: 16px; position: relative; }
+.notice > details > summary::before { content: ""; position: absolute; left: 0; top: calc(50% - 4px); width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+.notice.warn > details > summary::before { background: var(--stage-past); }
+.notice.alert > details > summary::before { background: var(--stage-useSoon); }
+.notice > details[open] { padding-bottom: 14px; }
+.notice > details[open] > summary { margin-bottom: 0; }
+.notice.closable > details > summary { margin-right: 40px; }
+.notice > .card-close { top: 4px; right: -8px; z-index: 1; }
+
+/* レシピ帳のカード：主役は「淹れる」、ほかは下に小さなリンクで並べる */
+.card-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0 18px; margin-top: 12px; }
+.card-actions .btn { flex: 1 0 100%; }
+.card-actions .btn + .btn { margin-top: 10px; }
+.card-actions a:not(.btn) { display: inline-flex; align-items: center; min-height: 44px; margin-top: 4px; font-size: 0.95rem; }
 
 /* 印刷では新しい版のお知らせを出さない（2-8の48番） */
 @media print { .update-bar, .toast { display: none !important; } }

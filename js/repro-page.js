@@ -52,10 +52,17 @@ function controlChart(title, values, stats, { kind, versionChanges, rows }) {
 
 function groupCard(g) {
   const title = `${g.bean.name} × ${g.recipeName}`;
+  // 見出しに結果の一言だけを出して畳む。図は開いたときに見る（D-190）
+  const word = g.stars.ready ? g.stars.word : g.strength.word;
   const card = el(
-    'section',
+    'details',
     { class: 'card' },
-    el('h2', {}, title),
+    el(
+      'summary',
+      {},
+      el('span', { class: 'sum-main' }, el('span', { class: 'sum-title' }, g.bean.name), el('span', { class: 'muted small sum-sub' }, `${g.recipeName}・${g.cups}杯`)),
+      el('span', { class: `sum-note repro-word ${word.level}` }, word.text),
+    ),
     el('p', { class: 'muted small' }, `${g.cups}杯（★あり ${g.stars.n}杯）・最後に淹れた日 ${formatDateJa(g.lastAt)}・信頼度 ${g.confidence.text}`),
   );
   const nums = [];
@@ -67,11 +74,11 @@ function groupCard(g) {
     );
   if (nums.length) card.append(el('dl', { class: 'plan-numbers' }, ...nums));
   else card.append(el('p', {}, reproLine(g)));
-  if (g.stars.chart) card.append(el('h3', { class: 'section-title' }, '★の管理図'), controlChart(`${title}の★`, g.rows.map((r) => r.stars), g.stars, { kind: 'stars', versionChanges: g.versionChanges, rows: g.rows }));
+  if (g.stars.chart) card.append(el('h3', {}, '★の管理図'), controlChart(`${title}の★`, g.rows.map((r) => r.stars), g.stars, { kind: 'stars', versionChanges: g.versionChanges, rows: g.rows }));
   else if (g.stars.ready) card.append(el('p', { class: 'muted small' }, `★のある杯が${REPRO_CHART}杯たまると管理図を出します（あと${REPRO_CHART - g.stars.n}杯）。`));
   if (g.strength.chart)
     card.append(
-      el('h3', { class: 'section-title' }, `濃さ（${strengthLabel(g.strength.kind)}）の管理図`),
+      el('h3', {}, `濃さ（${strengthLabel(g.strength.kind)}）の管理図`),
       controlChart(`${title}の濃さ`, g.strength.values, g.strength, { kind: g.strength.kind, versionChanges: g.versionChanges, rows: g.rows }),
     );
   if (!g.strength.ready && g.stars.ready)

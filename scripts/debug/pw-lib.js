@@ -121,3 +121,23 @@ export async function platformFonts(page, selectors) {
 
 /** 中国語用の字形のフォントか（名前で見分ける） */
 export const isChineseFont = (name) => /\b(SC|TC|HK|CN|TW)\b|WenQuanYi|文泉|Hei SC|PingFang|Microsoft YaHei|SimSun|SimHei|Source Han Sans (SC|TC|CN)|Droid Sans Fallback|AR PL/i.test(name);
+
+/**
+ * 畳んだ欄（details）を、画面を開いたときに開いておく（D-190 で畳んだ欄の中のボタンや入力欄を押して試すため）。
+ * 1つの欄を開くのは1回だけ。画面のほうで閉じた欄（保存のあとなど）は、もう一度開かない
+ */
+export const openFolds = (context) =>
+  context.addInitScript(() => {
+    const seen = new WeakSet();
+    const open = () => {
+      for (const d of document.querySelectorAll('main details')) {
+        if (seen.has(d)) continue;
+        seen.add(d);
+        d.open = true;
+      }
+    };
+    document.addEventListener('DOMContentLoaded', () => {
+      open();
+      new MutationObserver(open).observe(document.body, { childList: true, subtree: true });
+    });
+  });

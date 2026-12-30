@@ -20,8 +20,14 @@
     <h1>気になる豆</h1>
     <p class="muted">次に買うかもしれない豆を入れておくと、買い物リストの「次に買う候補」に、好みの予想と一緒に並びます。</p>
 
+    <section class="card">
+      <h2>まだ買っていない豆</h2>
+      <div id="openList"><p class="muted">読み込み中…</p></div>
+    </section>
+
+    <!-- 足す方法は2つ。使うほうだけを開く（D-190） -->
     <!-- 商品ページの文章から入れる（X28 と同じ読み取り） -->
-    <details class="card paste-card" id="pasteBox" open>
+    <details class="card paste-card" id="pasteBox">
       <summary>珈琲問屋の商品ページから入れる</summary>
       <p class="muted">商品ページを開き、ページの文章を全部選んでコピーし、下に貼ってください。</p>
       <textarea id="pasteText" rows="5" aria-label="商品ページの文章"></textarea>
@@ -35,8 +41,9 @@
       <p id="pasteMsg" role="status"></p>
     </details>
 
-    <form class="card" id="form" novalidate>
-      <h2 id="formTitle">気になる豆を足す</h2>
+    <details class="card" id="formBox">
+      <summary id="formTitle">自分で入力して足す</summary>
+      <form id="form" novalidate>
       <label class="field">
         <span class="label">銘柄（必須）</span>
         <input type="text" name="name" autocomplete="off">
@@ -76,21 +83,13 @@
         <button class="btn secondary" type="button" id="cancelEdit" hidden>やめる</button>
       </div>
       <p id="msg" role="status"></p>
-    </form>
-
-    <section class="card">
-      <h2>まだ買っていない豆</h2>
-      <div id="openList"><p class="muted">読み込み中…</p></div>
-    </section>
+      </form>
+    </details>
 
     <details class="card" id="boughtBox">
       <summary id="boughtTitle">購入済み</summary>
       <div id="boughtList"></div>
     </details>
-
-    <div class="row">
-      <a class="btn secondary" href="shopping.html">買い物リストへ</a>
-    </div>
   </main>
   <!-- tabbar：npm run sw が書き込む（手で直さない） -->
   <nav class="tabbar" aria-label="メニュー">

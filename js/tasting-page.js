@@ -1,6 +1,7 @@
 // 味の評価の画面：クイック評価（B1）、ちょうど良さ評価（JAR、B2）、詳細評価（B3）、香味と雑味（B4）
 // 冷め際の評価（B5）：温度帯（熱いうち・温かいうち・冷めてから）ごとに1件。&stage=cool で冷めてからの評価を開く
 // tasting.html?brew=<抽出のID>（抽出を保存した直後は &saved=1 が付き、豆の残量を上に出す）
+import { flavorLabel } from './core/flavors.js';
 import { normalizeTds, retentionTable, brewMetrics } from './core/extraction.js';
 import {
   openDb,
@@ -26,7 +27,6 @@ import { shrinkImageFile } from './photo.js';
 import { CONFIDENCE_LABELS, CHANGING_KINDS, altBrewLink } from './core/dialin.js';
 import { renderStars, renderTags, renderJar, renderDetail, renderFlavors, renderDefects } from './tasting-parts.js';
 import {
-  detailAnsweredCount,
   allJustJar,
   tastingInput,
   normalizeTastingInput,
@@ -68,8 +68,14 @@ function renderForm() {
   renderFlavors($('flavors'), state, clearErrors);
   renderDefects($('defects'), state, clearErrors);
   renderDetail($('detail'), state, clearErrors, $('detailCount'));
-  $('detailBox').open = detailAnsweredCount(state) > 0; // 入れてあれば開いておく
   $('memo').value = state.memo;
+  showFlavorCount();
+}
+
+/** 畳んだままでも、何を選んだかが見出しで分かるようにする（2つまで名前で、残りは数で） */
+function showFlavorCount() {
+  const names = [...state.flavors.map(flavorLabel), ...state.defects];
+  $('flavorCount').textContent = names.slice(0, 2).join('・') + (names.length > 2 ? ` ほか${names.length - 2}` : '');
 }
 
 function showErrors(errors) {
@@ -77,6 +83,7 @@ function showErrors(errors) {
 }
 const clearErrors = () => {
   dirty = true;
+  showFlavorCount();
   showErrors({});
   showMessage('', 'ok');
 };
@@ -135,6 +142,7 @@ async function onSave(e) {
   state.memo = $('memo').value;
   const { value, errors } = normalizeTastingInput(state);
   showErrors(errors);
+  if (errors.detail) $('detailBox').open = true; // 誤りの文が畳んだ中に隠れないように
   if (Object.keys(errors).length) {
     showMessage(errors.empty ?? '赤い文字のところを直してください', 'error');
     return;
@@ -290,6 +298,8 @@ async function renderPhotos() {
       );
     }),
   );
+  const taken = PHOTO_SLOTS.filter((slot) => by[slot.key]).length;
+  $('photoCount').textContent = taken ? `${taken}枚` : '';
   $('photoCard').hidden = false;
 }
 
@@ -332,6 +342,7 @@ async function renderTds() {
       : m.eyPct == null
         ? `TDS ${m.tdsPct}%（抽出液の量が分からないので収率は出せません）`
         : `抽出収率 ${m.eyPct}%（抽出液 ${m.beverageG}g${m.beverageEstimated ? '・見積もり' : ''}）`;
+  $('tdsNow').textContent = m.tdsPct == null ? '' : `${m.tdsPct}%${m.eyPct == null ? '' : `・収率 ${m.eyPct}%`}`;
   $('tdsCard').hidden = false;
 }
 

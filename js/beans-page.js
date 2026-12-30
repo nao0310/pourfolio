@@ -56,11 +56,13 @@ async function render() {
   const portionsByBean = groupPortionsByBean(portions);
   const doseG = doseFromSettings(settings);
   if (document.activeElement !== $('dose')) $('dose').value = String(doseG);
+  $('doseNow').textContent = formatG(doseG);
   const byBean = groupTxByBean(txs);
   const today = localYmd();
   const showFinished = $('showFinished').checked;
   const sorted = sortBeansForList(beans);
   const finishedCount = sorted.filter((b) => b.status === 'finished').length;
+  $('finishedRow').hidden = finishedCount === 0;
   $('finishedCount').textContent = finishedCount ? `（${finishedCount}）` : '';
   const shown = sorted.filter((b) => showFinished || b.status !== 'finished');
 

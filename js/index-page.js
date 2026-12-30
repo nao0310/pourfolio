@@ -1,4 +1,4 @@
-// ホーム（E1）：保存の促し（G2）、途中の抽出、まだ評価していない1杯、今日の1杯、在庫アラート、豆の飲み頃、直近の抽出
+// ホーム（E1）：途中の抽出・まだ評価していない1杯、今日の1杯、お知らせ（1件1行、js/notices.js）、豆の飲み頃、カフェイン、直近の抽出
 import { isStandalone, registerServiceWorker, requestPersistentStorage } from './pwa.js';
 import { installAdvice } from './core/install.js';
 import { loadDraft } from './brew-draft.js';
@@ -9,7 +9,7 @@ import { singleFlight } from './core/once.js';
 import { APP_VERSION, versionLabel, whatsNew } from './core/version.js';
 import { restockPlan, restockText } from './core/restock.js';
 import { brewLine, tastingSummary } from './core/tastings.js';
-import { backupReminder, lastBackupText, beanRows, alertText, recentBrews, recordText, icedHref, hotText } from './core/home.js';
+import { backupReminder, beanRows, alertText, alertTitle, recentBrews, icedHref, hotText, todayActions, HOME_BEANS } from './core/home.js';
 import { pickPendingSuggestion } from './core/dialin.js';
 import { doseFromSettings } from './core/inventory.js';
 import { localYmd, formatG, formatDateTimeJa } from './core/format.js';
@@ -20,10 +20,11 @@ import { todayPicks, pickHref } from './core/today.js';
 import { MOODS, moodForHour } from './core/plan-adjust.js';
 import { analysisRows } from './core/analysis.js';
 import { todayCaffeine, caffeineKeeper } from './core/caffeine.js';
-import { usualCup, usualReason } from './core/usual.js';
+import { usualCup } from './core/usual.js';
 import { autosaveSupported, getAutosaveState, resumeAutosave } from './autosave-file.js';
 import { $, el, freshnessPill, frozenPill } from './ui.js';
 import { showCard } from './dismiss-card.js';
+import { watchNotices } from './notices.js';
 import { syncWeather } from './weather-sync.js';
 import { placeOf, hotLineOf, hotDay } from './core/weather.js';
 import { seasonReview } from './core/life.js';
@@ -31,6 +32,7 @@ import { wrappedNotice } from './core/wrapped.js';
 
 registerServiceWorker();
 requestPersistentStorage();
+watchNotices($('notices'));
 
 const db = openDb();
 const alive = (r) => r && r.deletedAt == null;
@@ -41,11 +43,6 @@ const advice = installAdvice({
   standalone: isStandalone(),
 });
 if (advice === 'ios-browser') showCard($('installCard'), 'install');
-$('mode').textContent = {
-  installed: 'ホーム画面のアプリとして開いています',
-  'ios-browser': 'ブラウザで開いています',
-  'other-browser': 'ブラウザで開いています（iPhoneでは「共有」→「ホーム画面に追加」で使ってください）',
-}[advice];
 
 const draft = loadDraft();
 if (draft) {
@@ -62,7 +59,6 @@ function renderBackup(settings, all) {
   const r = backupReminder({ lastBackupAt: settings.lastBackupAt, brews: all.brews, hasRecords });
   if (r.due) showCard($('backupCard'), 'backup');
   $('backupReason').textContent = r.reason;
-  $('lastBackup').textContent = lastBackupText(settings.lastBackupAt);
 }
 
 async function renderUnrated(beanName) {
@@ -93,57 +89,56 @@ async function renderCool(beanName) {
 }
 
 /**
- * 今日の1杯：おすすめの1位（F3、理由つき）・まだ使っていない提案・前回と同じ。
- * 提案があれば「提案を入れて淹れる」を先に出し（D-059）、なければおすすめを先に出す（D-130）
+ * 今日の1杯：主役のボタンは1つ（まだ使っていない提案 D-059 → おすすめの1位 D-130 → 前回と同じ）。
+ * 残りと「いつもの1杯」（X15）は、その下に小さく並べる（並べ方は js/core/home.js の todayActions、D-190）
  */
 function renderToday(all, beanName, settings) {
   const now = new Date();
   const brews = all.brews.filter(alive).sort((a, b) => String(b.at).localeCompare(String(a.at)));
   const last = brews[0];
-  const actions = [];
-  const link = (href, text, cls = 'btn block') => el('a', { class: cls, href }, text);
+  const hasBeans = all.beans.some(alive);
+  const hasRecipes = all.recipes.some(alive);
 
   const mood = moodForHour(now.getHours());
   const rows = beanRows({ beans: all.beans, txs: all.inventoryTx, portions: all.frozenPortions, doseG: doseFromSettings(settings), today: localYmd(now) });
   const caf = todayCaffeine(analysisRows(all), now).mg;
   const pick = todayPicks({ rows, brews: all.brews, tastings: all.tastings, beans: all.beans, now, mood, cutoff: settings.caffeineCutoff ?? null, todayCaffeineMg: caf, n: 1 })[0];
   const pending = last ? pickPendingSuggestion(all.suggestions, last.beanId, all.brews) : null;
+  const usual = usualCup({ brews: all.brews, tastings: all.tastings, recipes: all.recipes, usableBeanIds: rows.filter((r) => r.cups >= 1).map((r) => r.bean.id), now });
   todayPickHref = pick ? pickHref(pick) : null;
 
-  $('todayPick').hidden = !pick;
-  if (pick) {
-    $('pickName').textContent = `おすすめ：${pick.bean.name}`;
-    $('pickReasons').replaceChildren(...pick.reasons.slice(0, 3).map((t) => el('li', {}, t)));
-    $('pickMood').textContent = MOODS[mood] ? `今の時間なので気分「${MOODS[mood].label}」で選びました` : '';
-  }
+  const { main, quick } = todayActions({
+    pending: pending && { href: `brew.html?suggestion=${enc(pending.id)}`, what: beanName(last.beanId) },
+    pick: pick && { href: todayPickHref, what: pick.bean.name },
+    usual: usual && { href: usual.href, what: usual.beanId ? beanName(usual.beanId) : usual.recipe.name },
+    last: last && { href: 'brew.html?from=last', what: beanName(last.beanId) || '豆なし' },
+    hasBeans,
+    hasRecipes,
+  });
 
-  if (last) {
-    const recipe = all.recipes.find((r) => r.id === last.recipeId && alive(r));
+  // 主役が何か（豆の名前と理由）。提案のときは提案の中身、前回と同じのときは前回の数字
+  const name = { suggestion: main.what, pick: main.what, last: main.what }[main.kind] ?? '';
+  $('pickName').textContent = name;
+  $('pickName').hidden = !name;
+  if (main.kind === 'suggestion') {
+    $('todayText').textContent = '前回の評価から、次の1杯の直し方を出しています';
+    $('todaySuggest').textContent = `提案：${pending.action.short ?? pending.action.text}`;
+    $('todaySuggest').hidden = false;
+  } else if (main.kind === 'pick') {
+    $('todayText').textContent = [...pick.reasons.slice(0, 2), hasRecipes ? '' : '最初のレシピは、似た豆や焙煎度から決めます'].filter(Boolean).join('・');
+  } else if (main.kind === 'last') {
     const p = last.planned ?? {};
-    $('todayText').textContent = [
-      '前回：',
-      [beanName(last.beanId), recipe?.name ?? p.name, p.doseG != null && p.waterG != null ? `${p.doseG}g・${p.waterG}g` : ''].filter(Boolean).join('　'),
-    ].join('');
-    if (pending) {
-      $('todaySuggest').textContent = `提案：${pending.action.short ?? pending.action.text}`;
-      $('todaySuggest').hidden = false;
-      actions.push(link(`brew.html?suggestion=${enc(pending.id)}`, '提案を入れて淹れる'));
-    }
-    if (pick) actions.push(link(pickHref(pick), 'おすすめで淹れる', pending ? 'btn secondary block' : 'btn block'));
-    actions.push(link('brew.html?from=last', '前回と同じで淹れる', pending || pick ? 'btn secondary block' : 'btn block'));
-    actions.push(link('recipes.html', 'レシピを選んで淹れる', 'btn secondary block'));
-  } else if (!all.beans.some(alive)) {
-    $('todayText').textContent = 'まず、届いた豆を登録しましょう。';
-    actions.push(link('bean-edit.html', '豆を登録する'));
+    const recipe = all.recipes.find((r) => r.id === last.recipeId && alive(r));
+    $('todayText').textContent = [recipe?.name ?? p.name, p.doseG != null && p.waterG != null ? `${p.doseG}g・${p.waterG}g` : ''].filter(Boolean).join('　');
   } else {
-    $('todayText').textContent = all.recipes.some(alive)
-      ? 'レシピを選んで、最初の1杯を淹れましょう。'
-      : 'おすすめの豆を、似た豆や焙煎度から決めた最初のレシピ（4:6メソッド）で淹れられます。';
-    if (pick) actions.push(link(pickHref(pick), 'おすすめで淹れる'));
-    actions.push(link(all.recipes.some(alive) ? 'recipes.html' : 'recipe-edit.html', all.recipes.some(alive) ? 'レシピを選んで淹れる' : 'レシピを作る', pick ? 'btn secondary block' : 'btn block'));
+    $('todayText').textContent = hasBeans ? 'レシピを選んで、最初の1杯を淹れましょう。' : 'まず、届いた豆を登録しましょう。';
   }
-  if (pick) actions.push(el('a', { class: 'link-more', href: 'today.html' }, 'ほかの候補・気分を変える'));
-  $('todayActions').replaceChildren(...actions);
+  $('todayMain').replaceChildren(el('a', { class: 'btn block', href: main.href }, main.label));
+  $('todayQuick').hidden = quick.length === 0;
+  $('todayQuick').replaceChildren(
+    ...quick.map((q) => el('a', { class: 'quick-btn', href: q.href }, el('span', { class: 'quick-label' }, q.label), q.what && el('span', { class: 'quick-what' }, q.what))),
+  );
+  $('todayMore').hidden = !pick;
 }
 
 /** 今日の1杯の1位で淹れる URL（暑い日のカードでアイスにして使う） */
@@ -183,19 +178,6 @@ function renderWrapped(all) {
   showCard($('wrappedCard'), 'wrapped', n.key);
 }
 
-/** いつもの1杯（X15）。決まらないとき（レシピで淹れた杯がない）は出さない */
-function renderUsual(all, beanName, settings) {
-  const now = new Date();
-  const rows = beanRows({ beans: all.beans, txs: all.inventoryTx, portions: all.frozenPortions, doseG: doseFromSettings(settings), today: localYmd(now) });
-  const u = usualCup({ brews: all.brews, tastings: all.tastings, recipes: all.recipes, usableBeanIds: rows.filter((r) => r.cups >= 1).map((r) => r.bean.id), now });
-  $('usualCard').hidden = !u;
-  if (!u) return;
-  $('usualLink').href = u.href;
-  $('usualLabel').textContent = u.allDay ? 'いつもの1杯で淹れる' : `いつもの1杯（${u.band.label}）で淹れる`;
-  $('usualWhat').textContent = [u.recipe.name, u.beanId ? beanName(u.beanId) : '豆は選んでから'].filter(Boolean).join('・');
-  $('usualWhy').textContent = usualReason(u);
-}
-
 /** カフェイン・タイムキーパー（X17）。淹れた記録があるか、控える時刻を決めたときに出す */
 function renderCaffeine(all, settings) {
   const now = new Date();
@@ -227,6 +209,7 @@ function renderBeans(rows, hasBeans = true) {
   const alerts = rows.filter((r) => r.alerts.length);
   // 知らせの種類（残り少ない・なくなった・早めに消費）か豆が変わったら、閉じていてもまた出す（1杯ごとの残量の変化では出し直さない）
   if (alerts.length) showCard($('alertCard'), 'alert', alerts.map((r) => `${r.bean.id}=${r.alerts.join('+')}`).join('|'));
+  $('alertTitle').textContent = alertTitle(alerts);
   $('alerts').replaceChildren(
     ...alerts.map((r) =>
       el('li', {}, el('a', { href: `bean.html?id=${enc(r.bean.id)}` }, el('strong', {}, r.bean.name), el('span', { class: 'alert-text' }, alertText(r)))),
@@ -236,12 +219,15 @@ function renderBeans(rows, hasBeans = true) {
   if (!rows.length) {
     $('beanBands').replaceChildren(
       el('p', { class: 'muted' }, hasBeans ? '飲みかけの豆はありません。届いた豆を登録すると飲み頃を表示します' : 'まだ豆はありません。豆を登録すると飲み頃を表示します'),
-      el('a', { class: 'btn secondary', href: 'bean-edit.html' }, '＋ 豆を登録する'),
+      // 1袋もないときは「今日の1杯」の大きいボタンが豆の登録なので、ここには出さない
+      ...(hasBeans ? [el('a', { class: 'btn secondary', href: 'bean-edit.html' }, '＋ 豆を登録する')] : []),
     );
     return;
   }
+  // 多いときは先頭の3つだけ（並びは豆の一覧と同じ）。残りは「豆と在庫」で見る
+  if (rows.length > HOME_BEANS) $('beansMore').textContent = `ほか${rows.length - HOME_BEANS}袋も見る`;
   $('beanBands').replaceChildren(
-    ...rows.map((r) => {
+    ...rows.slice(0, HOME_BEANS).map((r) => {
       const f = r.freshness;
       const days = r.frozenOnly ? '' : f ? (f.days >= 0 ? `焙煎から${f.days}日` : `焙煎まであと${-f.days}日`) : '';
       return el(
@@ -269,7 +255,7 @@ function renderRecent(all, beanName) {
     return;
   }
   $('recent').replaceChildren(
-    ...list.map(({ brew, tasting, recordSec }) =>
+    ...list.map(({ brew, tasting }) =>
       el(
         'li',
         {},
@@ -280,7 +266,7 @@ function renderRecent(all, beanName) {
           el(
             'span',
             { class: 'muted' },
-            [tasting ? tastingSummary(tasting) || 'メモだけ' : '未評価', recordText(recordSec)].filter(Boolean).join('　'),
+            tasting ? tastingSummary(tasting) || 'メモだけ' : '未評価',
           ),
         ),
       ),
@@ -300,7 +286,6 @@ async function renderWhatsNew(settings, all) {
   if (settings.lastSeenVersion !== APP_VERSION) await setDeviceSettings(db, { lastSeenVersion: APP_VERSION });
 }
 
-$('appVersion').textContent = versionLabel();
 $('whatsNewClose').addEventListener('click', () => {
   $('whatsNewCard').hidden = true;
 });
@@ -400,7 +385,6 @@ async function init() {
   const [all, settings] = await Promise.all([readAll(db), getSettings(db)]);
   const beanName = (id) => all.beans.find((b) => b.id === id)?.name ?? '';
   renderBackup(settings, all);
-  renderUsual(all, beanName, settings);
   renderToday(all, beanName, settings);
   renderCaffeine(all, settings);
   renderBeans(beanRows({ beans: all.beans, txs: all.inventoryTx, portions: all.frozenPortions, doseG: doseFromSettings(settings), today: localYmd() }), all.beans.some((b) => b.deletedAt == null));

@@ -29,14 +29,16 @@
     <!-- 次に買う豆（F6）：気になる豆＋これまでに買った豆を、自分向け度＋開拓ボーナスの順に -->
     <section class="card">
       <h2>次に買う候補</h2>
-      <p class="muted">気になる豆と、これまでに買った豆を並べています。順番は「好みに合いそうか」に、あまり飲んでいない産地や精製の「開拓」の点を足して決めます。注文する豆に印を付けると、下に注文メモができます。</p>
+      <p class="muted">好みに合いそうな順です（あまり飲んでいない産地や精製は「開拓」として少し上げます）。注文する豆に印を付けると、下に注文メモができます。</p>
       <div id="candidates"></div>
+      <button class="btn secondary block" type="button" id="moreCandidates" hidden></button>
       <p><a class="link-more" href="wishlist.html">気になる豆を足す・見る</a></p>
     </section>
 
-    <section class="card">
+    <!-- 注文メモと、まとめ買い案は、豆に印を付けたら出す（D-190） -->
+    <section class="card" id="memoCard" hidden>
       <h2>注文メモ</h2>
-      <p class="muted">店のサイトで注文するときに見るメモです。量は、飲むペースの4週間分を選んだ豆で分けた目安です。メモアプリなどに貼っておけます。</p>
+      <p class="muted">量は、飲むペースの4週間分を選んだ豆で分けた目安です。</p>
       <textarea id="memo" rows="5" readonly></textarea>
       <div class="row">
         <button class="btn" type="button" id="copyMemo">メモをコピー</button>
@@ -50,7 +52,11 @@
       <p id="bulkText"></p>
       <div id="bulkList"></div>
       <p class="muted small" id="bulkNote"></p>
-      <details class="sub-action" id="shipDetails">
+    </section>
+
+    <!-- 一度決めたらあまり変えない設定（D-190） -->
+    <div class="card fold-list">
+      <details id="shipDetails">
         <summary>送料の設定</summary>
         <p class="muted">店の案内を見て入れてください（アプリは店のサイトを見に行きません）。冷凍庫に入る袋の数は、1杯分ずつ小分けにした袋で数えます。</p>
         <form id="shipForm" novalidate>
@@ -74,23 +80,18 @@
         </form>
         <p id="shipMsg" role="status"></p>
       </details>
-    </section>
-
-    <section class="card">
-      <h2>お届けの日数</h2>
-      <p class="muted" id="deliveryNote"></p>
-      <form id="deliveryForm" class="inline-form">
-        <label class="field compact">
-          <span class="label">注文から届くまで</span>
-          <span class="with-unit"><input type="text" inputmode="numeric" id="deliveryDays" autocomplete="off"><span>日</span></span>
-        </label>
-        <button class="btn secondary" type="submit">保存する</button>
-      </form>
-      <p id="deliveryMsg" role="status"></p>
-    </section>
-
-    <div class="row">
-      <a class="btn secondary" href="beans.html">豆と在庫に戻る</a>
+      <details id="deliveryDetails">
+        <summary>お届けの日数<span class="muted sum-note num" id="deliveryNow"></span></summary>
+        <p class="muted" id="deliveryNote"></p>
+        <form id="deliveryForm" class="inline-form">
+          <label class="field compact">
+            <span class="label">注文から届くまで</span>
+            <span class="with-unit"><input type="text" inputmode="numeric" id="deliveryDays" autocomplete="off"><span>日</span></span>
+          </label>
+          <button class="btn secondary" type="submit">保存する</button>
+        </form>
+        <p id="deliveryMsg" role="status"></p>
+      </details>
     </div>
   </main>
   <!-- tabbar：npm run sw が書き込む（手で直さない） -->

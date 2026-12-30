@@ -7,14 +7,14 @@
 // 毎回まっさらなプロファイル（iPhone 13・ja-JP・Asia/Tokyo）。ポートは 8092。
 // 「戻る」は本物の iPhone に近づけるため bfcache を有効にして試す（Playwright は既定で止めている。下の launch を参照）。
 // 「（参考）」の行は、決まりどおりかもしれないので見て判断するもの。それ以外の行が見つけたこと。
-import { startServer, chromium, loadFixture, collectErrors } from './pw-lib.js';
+import { startServer, chromium, loadFixture, collectErrors, openFolds } from './pw-lib.js';
 import { createRequire } from 'node:module';
 import http from 'node:http';
 import { readFile } from 'node:fs/promises';
 
 const require = createRequire(import.meta.url);
 const { devices } = require('playwright');
-const PORT = 8092;
+const PORT = Number(process.env.PORT) || 8092;
 const only = process.argv.slice(2);
 const results = [];
 
@@ -37,6 +37,7 @@ const browser = await chromium.launch({
 
 async function fresh(fixture = 'empty', ctx = {}) {
   const context = await browser.newContext({ ...devices['iPhone 13'], locale: 'ja-JP', timezoneId: 'Asia/Tokyo', ...ctx });
+  await openFolds(context);
   const page = await context.newPage();
   const errors = collectErrors(page);
   await page.goto(`${srv.base}/more.html`);
@@ -648,7 +649,7 @@ await flow('おすそ分け', 'empty', async (page, notes) => {
   if (gifts !== 1) notes.push(`おすそ分けが ${gifts}件`);
   await page.goto(`${srv.base}/gift.html`);
   await settle(page);
-  await page.locator('details.sub-action summary').first().click();
+  await openSub(page, '感想');
   await page.fill('details.sub-action textarea', 'おいしかった');
   await page.locator('details.sub-action button[type=submit]').dblclick();
   await page.waitForTimeout(800);
