@@ -7,7 +7,7 @@
 import { readFile, mkdtemp, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { startServer, launch, loadFixture, ROOT, chromium } from './pw-lib.js';
+import { startServer, launch, loadFixture, ROOT, chromium, openFolds } from './pw-lib.js';
 
 /** 画面のエラーを集める（pw-lib の collectErrors と同じ。ただし「このページを離れますか」は離れる側を押す） */
 function collectErrors(page) {
@@ -21,7 +21,7 @@ function collectErrors(page) {
   return errors;
 }
 
-const PORT = 8094;
+const PORT = Number(process.env.PORT) || 8094;
 const want = process.argv.slice(2).filter((a) => !a.startsWith('-'));
 const on = (k) => want.length === 0 || want.includes(k);
 const log = (sec, ...a) => console.log(`[${sec}]`, ...a);
@@ -50,6 +50,7 @@ const msg = (page) => page.locator('#msg').textContent();
 
 async function newPage(opts = {}) {
   const ctx = await browser.newContext({ acceptDownloads: true, ...opts });
+  await openFolds(ctx);
   const page = await ctx.newPage();
   const errors = collectErrors(page);
   return { ctx, page, errors };
@@ -393,6 +394,7 @@ if (on('weather')) {
 if (on('autosave')) {
   // ふつうの newContext だと、フォルダの情報を保存場所に置いたときにブラウザが落ちる（点検の環境の都合）ので、プロファイルを作って開く
   const ctx = await chromium.launchPersistentContext(await mkdtemp(path.join(tmpdir(), 'pf-prof-')), { channel: 'chromium', acceptDownloads: true });
+  await openFolds(ctx);
   const page = await ctx.newPage();
   const errors = collectErrors(page);
   await ctx.addInitScript(() => {

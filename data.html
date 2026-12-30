@@ -16,28 +16,31 @@
 </head>
 <body>
   <main>
-    <p class="crumb"><a href="./">ホーム</a></p>
-    <h1>データの書き出しと復元</h1>
+    <p class="crumb"><a href="more.html">その他</a></p>
+    <h1>データ</h1>
     <p class="muted">記録はこの端末の中だけにあります。ときどき書き出して、ファイルを別の場所にとっておいてください。</p>
 
-    <div class="card">
-      <p class="muted">いま保存されている記録</p>
-      <dl id="counts"><dt>読み込み中…</dt><dd></dd></dl>
-      <p class="muted" id="lastBackup"></p>
-    </div>
-
+    <!-- いちばん使う2つ（書き出し・復元）だけを上に出し、ほかは下に畳む（D-190） -->
     <div class="card">
       <h2>書き出し</h2>
-      <p class="muted">全部の記録を1つのファイル（JSON）にします。iPhoneでは「ファイルに保存」を選んでください。</p>
+      <p class="num-line" id="lastBackup"></p>
+      <p class="muted">全部の記録を1つのファイルにします。iPhoneでは「ファイルに保存」を選んでください。</p>
       <p class="muted" id="photoUsage"></p>
       <label class="check-row" id="noPhotosRow" hidden>
         <input type="checkbox" id="noPhotos">
         <span>写真を含めない（ファイルが小さくなります。写真は復元で戻りません）</span>
       </label>
-      <div class="row">
-        <button class="btn" id="export" type="button">書き出す</button>
-      </div>
+      <button class="btn block stack-btn" id="export" type="button">書き出す</button>
     </div>
+
+    <div class="card">
+      <h2>復元</h2>
+      <p class="muted">書き出したファイルを読み込みます。今ある記録は消えず、同じ記録は新しいほうが残ります。</p>
+      <label class="btn secondary block stack-btn" for="file">ファイルを選んで復元</label>
+      <input class="visually-hidden" type="file" id="file" accept="application/json,.json">
+    </div>
+
+    <p id="msg" role="status"></p>
 
     <!-- 自動ファイル保存（X1）：PC の Chrome・Edge だけ -->
     <div class="card" id="autosaveCard" hidden>
@@ -51,96 +54,74 @@
       </div>
     </div>
 
-    <!-- 端末間の引っ越し（X13）：書き出し → 送る → 復元（統合） -->
-    <div class="card">
-      <h2>端末間の引っ越し</h2>
-      <p class="muted">iPhoneとPCで記録をそろえるときは、書き出したファイルを送って、相手の端末で復元します。同じ記録は新しいほうが残るので、二重にはなりません。</p>
-      <details class="sub-action">
-        <summary>iPhone → PC</summary>
+
+    <div class="card fold-list">
+      <!-- 端末間の引っ越し（X13）：書き出し → 送る → 復元（統合） -->
+      <details>
+        <summary>別の端末へ引っ越す</summary>
+        <p class="muted">iPhoneとPCで記録をそろえるときは、書き出したファイルを送って、相手の端末で復元します。同じ記録は新しいほうが残るので、二重にはなりません。</p>
+      <h3>iPhone → PC</h3>
         <ol class="steps">
           <li>iPhoneでこの画面の「書き出す」を押す</li>
           <li>共有の画面で「AirDrop」（Macのとき）か「メール」「ファイルに保存（iCloud Drive・Googleドライブ）」を選ぶ</li>
           <li>PCでこの画面を開き、「ファイルを選んで復元」でそのファイルを選ぶ</li>
         </ol>
-      </details>
-      <details class="sub-action">
-        <summary>PC → iPhone</summary>
+      <h3>PC → iPhone</h3>
         <ol class="steps">
           <li>PCでこの画面の「書き出す」を押す（ダウンロードのフォルダに入ります）</li>
           <li>そのファイルを、メールに付けるか、iCloud Drive・Googleドライブに入れる</li>
           <li>iPhoneのホーム画面のPourfolioでこの画面を開き、「ファイルを選んで復元」→「ブラウズ」でそのファイルを選ぶ</li>
         </ol>
+        <p class="hint">iPhoneは、Safariではなくホーム画面のPourfolioで復元してください（保存場所が別々です）。</p>
       </details>
-      <p class="hint">iPhoneは、Safariではなくホーム画面のPourfolioで復元してください（保存場所が別々です）。</p>
-    </div>
 
-    <div class="card">
-      <h2>表計算用（CSV）</h2>
-      <p class="muted">抽出の一覧（1杯1行。豆・計画・実績・評価・提案）と、豆の一覧の2つのファイルを作ります。Excelやスプレッドシートで開けます。復元には使えません。</p>
-      <div class="row">
+      <details id="csvDetails">
+        <summary>表計算用（CSV）</summary>
+        <p class="muted">抽出の一覧（1杯1行。豆・計画・実績・評価・提案）と、豆の一覧の2つのファイルを作ります。Excelやスプレッドシートで開けます。復元には使えません。</p>
         <button class="btn secondary" id="exportCsv" type="button">CSVを書き出す</button>
-      </div>
-    </div>
-
-    <div class="card">
-      <h2>復元</h2>
-      <p class="muted">書き出したファイルを読み込みます。今ある記録は消えず、同じ記録は新しいほうが残ります。</p>
-      <div class="row">
-        <label class="btn" for="file">ファイルを選んで復元</label>
-        <input class="visually-hidden" type="file" id="file" accept="application/json,.json">
-      </div>
-    </div>
-
-    <p id="msg" role="status"></p>
-
-    <div class="card danger-zone">
-      <h2>すべて削除する</h2>
-      <p class="muted">この端末の記録をすべて消します。元に戻せないので、先に書き出してください。</p>
-      <div class="row">
-        <button class="btn danger" id="clear" type="button">すべて削除する</button>
-      </div>
-    </div>
-
-    <div class="card" id="devTools" hidden>
-      <h2>開発用</h2>
-      <p class="muted">確認用のサンプル記録を全部の表に1組入れます。分析のデモデータは、豆8袋・80杯の作り話の記録です（設定は変えません）。</p>
-      <div class="row">
-        <button class="btn secondary" id="sample" type="button">サンプルを入れる</button>
-        <button class="btn secondary" id="demoData" type="button">分析のデモデータを入れる</button>
-      </div>
-    </div>
-
-    <div class="card">
-      <h2>アプリの版とオフライン</h2>
-      <p class="app-version" id="appVersionLabel"></p>
-      <p id="offlineStatus">確かめています…</p>
-      <p class="muted" id="appVersion"></p>
-      <details class="changelog">
-        <summary>更新履歴</summary>
-        <div id="changelog"></div>
       </details>
-    </div>
 
-    <div class="card">
-      <h2>キーボードの点検</h2>
-      <p class="muted">下の欄を押すと、iPhone がアプリに伝えている画面の高さと、キーボードで狭くなった見える範囲が出ます。キーボードで欄が隠れるときに、この表示を画面写真で送ってください。入れた文字は保存しません。</p>
-      <label class="field">
-        <span class="label">ためしに押す欄</span>
-        <input type="text" id="kbCheckInput" autocomplete="off" placeholder="ここを押す">
-      </label>
-      <pre class="kb-check" id="kbCheckOut" aria-live="polite">（まだ押していません）</pre>
-    </div>
+      <details id="countsDetails">
+        <summary>保存されている記録の数</summary>
+        <dl id="counts"><dt>読み込み中…</dt><dd></dd></dl>
+      </details>
 
-    <div class="card">
-      <h2>保存テスト</h2>
-      <p class="muted">ホーム画面に追加したあと、「アプリを閉じてもデータが残るか」を確かめます。</p>
-      <div class="row">
+      <details id="version">
+        <summary>アプリの版と更新履歴<span class="muted sum-note" id="versionNow"></span></summary>
+        <p class="app-version" id="appVersionLabel"></p>
+        <p id="offlineStatus">確かめています…</p>
+        <p class="muted" id="appVersion"></p>
+        <div class="changelog" id="changelog"></div>
+      </details>
+
+      <details id="troubleDetails">
+        <summary>困ったとき（点検）</summary>
+        <h3>キーボードの点検</h3>
+        <p class="muted">下の欄を押すと、iPhone がアプリに伝えている画面の高さと、キーボードで狭くなった見える範囲が出ます。キーボードで欄が隠れるときに、この表示を画面写真で送ってください。入れた文字は保存しません。</p>
+        <label class="field">
+          <span class="label">ためしに押す欄</span>
+          <input type="text" id="kbCheckInput" autocomplete="off" placeholder="ここを押す">
+        </label>
+        <pre class="kb-check" id="kbCheckOut" aria-live="polite">（まだ押していません）</pre>
+        <h3>保存テスト</h3>
+        <p class="muted">ホーム画面に追加したあと、「アプリを閉じてもデータが残るか」を確かめます。</p>
         <a class="btn secondary" href="storage-test.html">保存テストを開く</a>
-      </div>
-    </div>
+      </details>
 
-    <div class="row">
-      <a class="btn secondary" href="./">ホームに戻る</a>
+      <details id="devTools" hidden>
+        <summary>開発用</summary>
+        <p class="muted">確認用のサンプル記録を全部の表に1組入れます。分析のデモデータは、豆8袋・80杯の作り話の記録です（設定は変えません）。</p>
+        <div class="row">
+          <button class="btn secondary" id="sample" type="button">サンプルを入れる</button>
+          <button class="btn secondary" id="demoData" type="button">分析のデモデータを入れる</button>
+        </div>
+      </details>
+
+      <details id="clearDetails">
+        <summary class="danger-text">すべて削除する</summary>
+        <p class="muted">この端末の記録をすべて消します。元に戻せないので、先に書き出してください。</p>
+        <button class="btn danger" id="clear" type="button">すべて削除する</button>
+      </details>
     </div>
   </main>
   <!-- tabbar：npm run sw が書き込む（手で直さない） -->

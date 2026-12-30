@@ -85,19 +85,6 @@
         </div>
       </div>
 
-      <div class="card" id="freshCard">
-        <div class="bean-card-top"><h2>飲み頃</h2><span id="pill"></span></div>
-        <p id="freshText"></p>
-        <div class="fresh-band" id="band" aria-hidden="true"></div>
-        <div class="band-legend" id="bandLegend" aria-hidden="true"></div>
-        <p class="muted" id="freshNote"></p>
-        <div id="agingBox" hidden>
-          <h3 class="section-title">エイジング日誌</h3>
-          <p id="agingLine"></p>
-          <p><a id="agingLink" href="aging.html">日数ごとの★と記録を見る</a></p>
-        </div>
-      </div>
-
       <div class="card" id="stockCard">
         <h2>残り</h2>
         <div class="stock-big">
@@ -109,12 +96,42 @@
         <p class="muted" id="estimateNote"></p>
       </div>
 
-      <!-- 冷凍ストック（C4） -->
+      <div class="card" id="freshCard">
+        <div class="bean-card-top"><h2>飲み頃</h2><span id="pill"></span></div>
+        <p id="freshText"></p>
+        <div class="fresh-band" id="band" aria-hidden="true"></div>
+        <div class="band-legend" id="bandLegend" aria-hidden="true"></div>
+        <p class="muted" id="freshNote"></p>
+        <div id="agingBox" hidden>
+          <h3>この豆の飲み頃の山</h3>
+          <p id="agingLine"></p>
+          <p><a id="agingLink" href="aging.html">日数ごとの★と記録を見る</a></p>
+        </div>
+      </div>
+
+      <!-- 冷凍ストック（C4）。袋があるときだけ -->
       <div class="card" id="frozenCard">
         <h2>冷凍ストック</h2>
         <p class="muted" id="frozenSummary"></p>
         <ul class="tx-list portion-list" id="portionList"></ul>
-        <details class="sub-action" id="freezeDetails">
+      </div>
+      <p id="fzMsg" role="status"></p>
+
+      <!-- 在庫を動かす操作（1行ずつ畳む、D-190） -->
+      <div class="card fold-list" id="actions">
+        <details>
+          <summary>量り直す</summary>
+          <p class="muted">袋から出した豆の重さを量って入れると、常温の残量をその値に合わせます（冷凍の袋は含めません）。</p>
+          <form id="measureForm" class="inline-form">
+            <label class="field compact">
+              <span class="label">今の重さ</span>
+              <span class="with-unit"><input type="text" inputmode="decimal" id="measured" autocomplete="off"><span>g</span></span>
+            </label>
+            <button class="btn secondary" type="submit">合わせる</button>
+          </form>
+        </details>
+
+        <details id="freezeDetails">
           <summary>小分けにして冷凍する</summary>
           <p class="muted">常温の豆を袋に分けて冷凍します。袋には番号を書いておくと、取り出すときに分かりやすくなります。冷凍中は焙煎からの日数を数えません。</p>
           <form id="freezeForm" novalidate>
@@ -129,32 +146,8 @@
             <button class="btn block" type="submit">冷凍する</button>
           </form>
         </details>
-        <p id="fzMsg" role="status"></p>
-      </div>
 
-      <div class="card" id="actions">
-        <form id="cupForm" class="inline-form">
-          <label class="field compact">
-            <span class="label">粉の量</span>
-            <span class="with-unit"><input type="text" inputmode="decimal" id="cupDose" autocomplete="off"><span>g</span></span>
-          </label>
-          <button class="btn" type="submit">1杯淹れた</button>
-        </form>
-        <p class="hint">アプリのタイマーを使わずに淹れた1杯用です。押した分だけ残量が減ります（抽出の記録は残りません）。アプリで淹れて保存した杯は、自動で減ります。</p>
-
-        <details class="sub-action">
-          <summary>量り直す</summary>
-          <p class="muted">袋から出した豆の重さを量って入れると、常温の残量をその値に合わせます（冷凍の袋は含めません）。</p>
-          <form id="measureForm" class="inline-form">
-            <label class="field compact">
-              <span class="label">今の重さ</span>
-              <span class="with-unit"><input type="text" inputmode="decimal" id="measured" autocomplete="off"><span>g</span></span>
-            </label>
-            <button class="btn secondary" type="submit">合わせる</button>
-          </form>
-        </details>
-
-        <details class="sub-action">
+        <details>
           <summary>おすそ分け・廃棄</summary>
           <form id="outForm">
             <div class="chips two">
@@ -185,58 +178,65 @@
             <p class="hint" id="giftHint"><a href="gift.html">おすそ分けの記録と感想</a></p>
           </form>
         </details>
-        <p id="msg" role="status"></p>
+        <details>
+          <summary>1杯分だけ減らす</summary>
+          <form id="cupForm" class="inline-form">
+            <label class="field compact">
+              <span class="label">粉の量</span>
+              <span class="with-unit"><input type="text" inputmode="decimal" id="cupDose" autocomplete="off"><span>g</span></span>
+            </label>
+            <button class="btn" type="submit">1杯淹れた</button>
+          </form>
+          <p class="hint">アプリのタイマーを使わずに淹れた1杯用です。押した分だけ残量が減ります（抽出の記録は残りません）。アプリで淹れて保存した杯は、自動で減ります。</p>
+        </details>
       </div>
+      <p id="msg" role="status"></p>
 
-      <div class="card" id="txCard">
-        <h2>在庫の履歴</h2>
-        <ul class="tx-list" id="txList"></ul>
-      </div>
-
-      <!-- 次の自分への一言（X32）：同じ豆や似た豆を次に開けたときに、申し送りに出る -->
-      <div class="card" id="noteCard">
-        <h2>次の自分への一言</h2>
-        <p class="hint">同じ豆や似た豆を次に開けたとき、「前回の申し送り」に出ます。飲み切るときに書いておくと便利です</p>
-        <form id="noteForm" novalidate>
-          <label class="field">
-            <span class="label visually-hidden">一言</span>
-            <textarea id="handoverNote" rows="2" maxlength="200" placeholder="例：焙煎10日目からが良い。挽き目は粗めが合う"></textarea>
-          </label>
-          <button class="btn secondary" type="submit">一言を保存する</button>
-        </form>
-      </div>
-
-      <div class="card">
-        <h2>豆の情報</h2>
-        <dl id="info"></dl>
-        <div class="row" id="orderRow" hidden>
-          <a class="btn secondary" id="orderLink" target="_blank" rel="noopener noreferrer">同じ豆を注文（店のページ）</a>
-        </div>
-      </div>
-
-      <!-- キャニスターのQR（X14） -->
-      <div class="card" id="canisterCard">
-        <h2>キャニスター用QR</h2>
-        <p class="muted">キャニスターに貼っておき、アプリの「QRを読む」で読むと、この豆で★がいちばん高かった淹れ方で淹れる画面が開きます。</p>
-        <details class="sub-action" id="canisterDetails">
-          <summary>QRを表示する</summary>
+      <!-- たまに見る・書く物（1行ずつ畳む、D-190） -->
+      <div class="card fold-list">
+        <details id="infoDetails">
+          <summary>豆の情報</summary>
+          <dl id="info"></dl>
+          <div class="row" id="orderRow" hidden>
+            <a class="btn secondary" id="orderLink" target="_blank" rel="noopener noreferrer">同じ豆を注文（店のページ）</a>
+          </div>
+        </details>
+        <details id="txCard">
+          <summary>在庫の履歴<span class="muted sum-note" id="txCount"></span></summary>
+          <ul class="tx-list" id="txList"></ul>
+        </details>
+        <!-- 次の自分への一言（X32）：同じ豆や似た豆を次に開けたときに、申し送りに出る -->
+        <details id="noteCard">
+          <summary>次の自分への一言<span class="muted sum-note" id="noteNow"></span></summary>
+          <p class="hint">同じ豆や似た豆を次に開けたとき、「前回の申し送り」に出ます。飲み切るときに書いておくと便利です</p>
+          <form id="noteForm" novalidate>
+            <label class="field">
+              <span class="label visually-hidden">一言</span>
+              <textarea id="handoverNote" rows="2" maxlength="200" placeholder="例：焙煎10日目からが良い。挽き目は粗めが合う"></textarea>
+            </label>
+            <button class="btn secondary" type="submit">一言を保存する</button>
+          </form>
+        </details>
+        <!-- 実験（X27 焙煎度比較・F7 実験プランナー）。わかったことがあれば開いて出す -->
+        <details id="expDetails">
+          <summary>実験（飲み比べ・最適化）</summary>
+          <p id="roastPref" class="suggest-action" hidden></p>
+          <p class="muted" id="roastPrefNote">焙煎度違いの袋や、条件を1つだけ変えた2杯を、ブラインドで飲み比べます</p>
+          <ul class="pref-list" id="varFindings" hidden></ul>
+          <div class="row">
+            <a class="btn secondary" id="compareLink">飲み比べる</a>
+            <a class="btn secondary" id="optimizeLink">最適化する</a>
+          </div>
+        </details>
+        <!-- キャニスターのQR（X14） -->
+        <details id="canisterDetails">
+          <summary>キャニスター用QR</summary>
+          <p class="muted">キャニスターに貼っておき、「淹れる」の「QRを読む」で読むと、この豆で★がいちばん高かった淹れ方で淹れる画面が開きます。</p>
           <div class="qr-box qr-small" id="canisterQr"></div>
           <div class="row">
             <a class="btn secondary" id="canisterPrint">ラベルを印刷</a>
           </div>
         </details>
-      </div>
-
-      <!-- 実験（X27 焙煎度比較・F7 実験プランナー） -->
-      <div class="card">
-        <h2>実験</h2>
-        <p id="roastPref" class="suggest-action" hidden></p>
-        <p class="muted" id="roastPrefNote">焙煎度違いの袋や、条件を1つだけ変えた2杯を、ブラインドで飲み比べます</p>
-        <ul class="pref-list" id="varFindings" hidden></ul>
-        <div class="row">
-          <a class="btn secondary" id="compareLink">飲み比べる</a>
-          <a class="btn secondary" id="optimizeLink">最適化する</a>
-        </div>
       </div>
 
       <div class="row">

@@ -5,10 +5,9 @@ import { registerServiceWorker } from './pwa.js';
 
 function termItem(t) {
   return el(
-    'article',
+    'details',
     { class: 'glossary-term', id: `t-${t.id}` },
-    el('h3', {}, t.word),
-    el('p', {}, el('strong', {}, t.short)),
+    el('summary', {}, el('span', { class: 'sum-main' }, el('span', { class: 'sum-title' }, t.word), el('span', { class: 'muted small sum-sub' }, t.short))),
     el('p', {}, t.detail),
     el('p', { class: 'glossary-app small' }, el('span', { class: 'muted' }, 'このアプリでは：'), t.app),
     t.see?.length
@@ -33,8 +32,16 @@ function render() {
     ...groups.map((g) => el('section', { class: 'card', id: `g-${g.key}` }, el('h2', {}, g.label), ...g.terms.map(termItem))),
   );
   // 描き終えてから、# の項目へ移る（あとから作った要素なので、ブラウザは自分では移らない）
+  openFromHash();
+}
+
+/** # の項目（各画面の「？」や「関連」から来た用語）を開いて、そこへ移る */
+function openFromHash() {
   const id = decodeURIComponent(location.hash.slice(1));
-  if (id) document.getElementById(id)?.scrollIntoView({ block: 'start' });
+  const node = id ? document.getElementById(id) : null;
+  if (!node) return;
+  if (node.tagName === 'DETAILS') node.open = true;
+  node.scrollIntoView({ block: 'start' });
 }
 
 /** 戻る：アプリの画面から来たら前の画面へ（# の移動も含めて1つ戻る）、そうでなければ「その他」 */
@@ -59,7 +66,4 @@ function setupBack() {
 registerServiceWorker();
 render();
 setupBack();
-addEventListener('hashchange', () => {
-  const id = decodeURIComponent(location.hash.slice(1));
-  if (id) document.getElementById(id)?.scrollIntoView({ block: 'start' });
-});
+addEventListener('hashchange', openFromHash);

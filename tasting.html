@@ -50,35 +50,34 @@
           <h2>ちょうど良さ</h2>
           <button class="btn secondary small" type="button" id="allJust">全部ちょうど</button>
         </div>
-        <p class="hint">自分にとって弱すぎるか強すぎるかを押します。分からない項目は押さなくてよい。もう一度押すと消えます</p>
+        <p class="hint">分からない項目は押さなくて大丈夫です。もう一度押すと消えます</p>
         <div id="jar"></div>
         <span class="field-error" data-for="jar"></span>
       </div>
 
-      <!-- 香味と雑味（B4） -->
       <div class="card">
-        <h2>香味</h2>
+        <label class="field">
+          <span class="label">メモ</span>
+          <textarea id="memo" rows="2" placeholder="キーボードのマイクで話しても入れられます"></textarea>
+        </label>
+      </div>
+
+      <!-- 香味と雑味（B4）。ふだんは閉じておく（入れてあれば開く、D-190） -->
+      <details class="card detail-card" id="flavorBox">
+        <summary>香味と雑味<span class="sum-note muted" id="flavorCount"></span></summary>
         <p class="hint">感じた香りや味のなかまを押し、近い言葉を選びます。いくつ選んでもよい</p>
         <div id="flavors"></div>
-        <h2 class="tags-head">雑味</h2>
+        <h3>雑味</h3>
         <div class="chips" id="defects"></div>
-      </div>
+      </details>
 
       <!-- 詳細評価（B3）。ふだんは閉じておく -->
       <details class="card detail-card" id="detailBox">
-        <summary>詳しく評価する（強さと好み）<span class="detail-count muted" id="detailCount"></span></summary>
+        <summary>詳しく評価する<span class="sum-note muted" id="detailCount"></span></summary>
         <p class="hint">「強さ」はどれだけ感じるか（0＝感じない、15＝とても強い）、「好み」はどれだけ好きか（1＝とても嫌い、5＝どちらでもない、9＝とても好き）。強くても好きとは限らないので、分けて入れます</p>
         <div id="detail"></div>
         <span class="field-error" data-for="detail"></span>
       </details>
-
-      <div class="card">
-        <label class="field">
-          <span class="label">メモ</span>
-          <textarea id="memo" rows="2"></textarea>
-          <span class="hint">iPhoneのキーボードのマイク（🎤）を押すと、話して入力できます</span>
-        </label>
-      </div>
 
       <span class="field-error" data-for="empty"></span>
       <p><a href="index.html" id="later">あとで評価する</a></p>
@@ -130,16 +129,16 @@
     </div>
 
     <!-- 写真（A7）。選ぶとすぐ保存する（評価の保存とは別） -->
-    <section class="card" id="photoCard" hidden>
-      <h2>写真</h2>
+    <details class="card" id="photoCard" hidden>
+      <summary>写真<span class="sum-note muted" id="photoCount"></span></summary>
       <p class="hint">撮るか、写真ライブラリから選びます。小さくしてこの端末にだけ保存します</p>
       <div class="photo-grid" id="photos"></div>
       <p id="photoMsg" role="status"></p>
-    </section>
+    </details>
 
     <!-- TDS・抽出収率（A8）。屈折計で測ったときだけ。入れるとすぐ保存する（評価の保存とは別） -->
-    <section class="card" id="tdsCard" hidden>
-      <h2>TDS（屈折計）</h2>
+    <details class="card" id="tdsCard" hidden>
+      <summary>TDS（屈折計）<span class="sum-note muted" id="tdsNow"></span></summary>
       <p class="hint">冷ましてから測った値を入れます。抽出収率は自動で計算します</p>
       <div class="with-unit tds-row">
         <label class="visually-hidden" for="tdsInput">TDS（%）</label>
@@ -149,11 +148,11 @@
       </div>
       <p class="num-line" id="tdsResult"></p>
       <p id="tdsMsg" role="status"></p>
-    </section>
+    </details>
 
     <!-- 抽出レポートの1枚画像（X3） -->
-    <section class="card" id="imageCard" hidden>
-      <h2>1枚の画像にする</h2>
+    <details class="card" id="imageCard" hidden>
+      <summary>1枚の画像にする</summary>
       <p class="hint">豆・条件・注湯の流れ・評価を1枚の画像（PNG）にします。iPhoneは「共有・保存」→「画像を保存」で写真に入ります</p>
       <label class="check-row"><input type="checkbox" id="imageMemo"> メモも入れる</label>
       <button class="btn block secondary" type="button" id="imageMake">画像を作る</button>
@@ -163,7 +162,7 @@
         <a class="btn block secondary" id="imageDownload" download>ダウンロード</a>
       </div>
       <p id="imageMsg" role="status"></p>
-    </section>
+    </details>
   </main>
   <script type="module" src="js/tasting-page.js"></script>
   <script type="module" src="js/tabbar.js"></script>

@@ -176,6 +176,7 @@ const txNote = (t) => (t.kind === 'gift' ? giftTxNote(t) : t.memo);
 
 function renderTxList(txs) {
   const sorted = sortTxNewestFirst(txs);
+  $('txCount').textContent = sorted.length ? `${sorted.length}件` : '';
   if (!sorted.length) {
     $('txList').replaceChildren(el('li', { class: 'muted' }, 'まだ在庫の履歴はありません。届いた豆を入れると表示します'));
     return;
@@ -298,6 +299,7 @@ async function renderHandover(bean, allBeans) {
 /** 次の自分への一言（X32）の欄 */
 function renderNote(bean) {
   $('noteCard').hidden = bean.status === 'ordered';
+  $('noteNow').textContent = bean.handoverNote ? '書いてあります' : '';
   if (document.activeElement !== $('handoverNote')) $('handoverNote').value = bean.handoverNote ?? '';
 }
 
@@ -323,6 +325,7 @@ async function renderRoastPref(bean, allBeans) {
   // 条件の飲み比べ（F7）でわかったこと（この豆）
   const found = variableFindings(experiments, allBeans, bean.id);
   $('varFindings').hidden = found.length === 0;
+  if (text || found.length) $('expDetails').open = true; // わかったことは畳まずに見せる
   $('varFindings').replaceChildren(...found.map((f) => el('li', {}, ...phrased(f.text))));
 }
 
@@ -339,7 +342,7 @@ async function renderAging(bean) {
 
 /** キャニスターの QR（X14）。開いたときだけ作る */
 function renderCanister(bean) {
-  $('canisterCard').hidden = bean.status === 'ordered';
+  $('canisterDetails').hidden = bean.status === 'ordered';
   $('canisterPrint').href = `recipe-card.html?canister=${encodeURIComponent(bean.id)}`;
   $('canisterDetails').ontoggle = () => {
     if (!$('canisterDetails').open || $('canisterQr').childElementCount) return;
@@ -370,7 +373,7 @@ async function render() {
   $('toggleFinished').dataset.status = bean.status;
   // 入荷待ちの豆は、届くまで飲み頃・残量・在庫の操作を出さず「届いた」の入力だけにする
   const ordered = bean.status === 'ordered';
-  for (const id of ['freshCard', 'stockCard', 'frozenCard', 'actions', 'txCard', 'toggleFinished']) $(id).hidden = ordered;
+  for (const id of ['freshCard', 'stockCard', 'actions', 'txCard', 'toggleFinished']) $(id).hidden = ordered;
   $('arrivalCard').hidden = !ordered;
   if (ordered) {
     await renderArrival(bean);
@@ -424,9 +427,8 @@ function renderFreezeTotal() {
 function renderFrozen(inFreezer, parts) {
   roomG = parts.roomG;
   buildFreezeForm();
-  $('frozenSummary').textContent = inFreezer.length
-    ? `冷凍庫に${inFreezer.length}袋（${formatG(parts.frozenG)}）あります。古い袋から使いましょう。`
-    : '冷凍している袋はありません。';
+  $('frozenCard').hidden = inFreezer.length === 0; // 冷凍の袋がないときはカードごと出さない（冷凍するのは下の「小分けにして冷凍する」）
+  $('frozenSummary').textContent = `冷凍庫に${inFreezer.length}袋（${formatG(parts.frozenG)}）あります。古い袋から使いましょう。`;
   $('portionList').replaceChildren(
     ...inFreezer.map((p) =>
       el(
@@ -631,6 +633,7 @@ const toggleFinished = singleFlight(async (btn) => {
   setTimeout(() => (btn.disabled = false), Math.max(0, 1000 - (Date.now() - finishedAt)));
   // 飲み切りにしたら、次の自分への一言の欄へ（X32）。書かなくてもよい
   if (noNote) {
+    $('noteCard').open = true;
     $('noteCard').scrollIntoView({ block: 'center', behavior: 'smooth' });
   }
 });

@@ -29,6 +29,7 @@ function renderPlan() {
     ['お届け', `${plan.deliveryDays}日${plan.deliveryLearned ? '（これまでの実績）' : ''}`],
     ['休ませる', `${plan.restDays}日${plan.roastLevel ? `（${plan.roastLevel}）` : ''}`],
   ].filter(Boolean);
+  $('deliveryNow').textContent = `${plan.deliveryDays}日`;
   $('planNumbers').replaceChildren(...rows.flatMap(([k, v]) => [el('dt', {}, k), el('dd', {}, v)]));
 }
 
@@ -70,19 +71,33 @@ function candidateRow(c) {
   );
 }
 
+/** はじめに出す候補の数（残りは「ほか○つも見る」で） */
+const FIRST_CANDIDATES = 5;
+let showAll = false;
+
 function renderCandidates() {
+  // 印を付けた豆は、畳んでいても必ず出す
+  const shown = showAll ? candidates : candidates.filter((c, i) => i < FIRST_CANDIDATES || picked.has(c.key));
+  const rest = candidates.length - shown.length;
+  $('moreCandidates').hidden = rest === 0;
+  $('moreCandidates').textContent = `ほか${rest}つも見る`;
   $('candidates').replaceChildren(
-    ...(candidates.length ? candidates.map(candidateRow) : [el('p', { class: 'muted' }, '豆を登録するか、気になる豆を足すと、ここに候補が出ます。')]),
+    ...(candidates.length ? shown.map(candidateRow) : [el('p', { class: 'muted' }, '豆を登録するか、気になる豆を足すと、ここに候補が出ます。')]),
   );
 }
+
+$('moreCandidates').addEventListener('click', () => {
+  showAll = true;
+  renderCandidates();
+});
 
 function renderMemo() {
   const chosen = candidates.filter((c) => picked.has(c.key));
   const slots = Number.isInteger(settings.freezerSlots) ? Math.max(0, settings.freezerSlots - freezerCount(data?.portions ?? [])) : null;
   const amounts = orderGrams({ picked: chosen, plan, beans: data?.beans ?? [], freeSlots: slots, doseG: doseFromSettings(settings) });
   $('memo').value = chosen.length ? nextBeanMemo(chosen, plan, amounts) : '';
-  $('memo').placeholder = '上の候補に印を付けると、ここにメモができます';
-  $('copyMemo').disabled = chosen.length === 0;
+  $('memoCard').hidden = chosen.length === 0;
+  $('bulkCard').hidden = chosen.length === 0;
   renderBulk();
 }
 

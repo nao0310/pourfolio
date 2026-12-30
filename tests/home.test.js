@@ -9,6 +9,8 @@ import {
   alertText,
   recordSec,
   recentBrews,
+  alertTitle,
+  todayActions,
   BACKUP_REMIND_DAYS,
   BACKUP_REMIND_BREWS,
 } from '../js/core/home.js';
@@ -175,4 +177,43 @@ test('暑い日のカード（X16）：アイスで淹れる行き先は、今�
   assert.equal(icedHref({}), 'recipes.html');
   assert.match(hotText({ maxC: 31.2, line: 28, placeName: '東京都（新宿）' }), /^東京都（新宿）は、今日の最高気温31.2℃の予報です（線は28℃）。/);
   assert.match(hotText({ maxC: 30, line: 28 }), /^今日の最高気温30℃/);
+});
+
+test('在庫アラートの1行の題：1袋は名前だけ、2袋以上は「ほか○袋」', () => {
+  const row = (name) => ({ bean: { name } });
+  assert.equal(alertTitle([]), '在庫アラート');
+  assert.equal(alertTitle([row('マンデリン')]), '在庫アラート：マンデリン');
+  assert.equal(alertTitle([row('マンデリン'), row('モカ'), row('ケニア')]), '在庫アラート：マンデリン ほか2袋');
+});
+
+test('今日の1杯のボタン：大きいボタンは1つ。提案 → おすすめ → 前回と同じ の順で主役にする（D-190）', () => {
+  const pending = { href: 's', what: 'ケニア' };
+  const pick = { href: 'p', what: 'モカ' };
+  const usual = { href: 'u', what: 'モカ' };
+  const last = { href: 'l', what: 'モカ' };
+  const base = { hasBeans: true, hasRecipes: true };
+  const all = todayActions({ ...base, pending, pick, usual, last });
+  assert.equal(all.main.kind, 'suggestion');
+  assert.equal(all.main.what, 'ケニア');
+  assert.deepEqual(all.quick.map((q) => q.kind), ['pick', 'usual', 'last']);
+  const noPending = todayActions({ ...base, pick, usual, last });
+  assert.equal(noPending.main.kind, 'pick');
+  assert.deepEqual(noPending.quick.map((q) => q.label), ['いつもの1杯', '前回と同じ']);
+  const onlyLast = todayActions({ ...base, last });
+  assert.equal(onlyLast.main.kind, 'last');
+  assert.deepEqual(onlyLast.quick, []);
+});
+
+test('今日の1杯のボタン：行き先が同じものは並べない（D-190）', () => {
+  const r = todayActions({ hasBeans: true, hasRecipes: true, pick: { href: 'a' }, usual: { href: 'a' }, last: { href: 'b' } });
+  assert.deepEqual(r.quick.map((q) => q.href), ['b']);
+  const same = todayActions({ hasBeans: true, hasRecipes: true, pick: { href: 'a' }, usual: { href: 'b' }, last: { href: 'b' } });
+  assert.deepEqual(same.quick.map((q) => q.kind), ['usual']);
+});
+
+test('今日の1杯のボタン：まだ淹れていないときは、次にすることを1つだけ出す（D-190）', () => {
+  assert.equal(todayActions({}).main.href, 'bean-edit.html');
+  assert.equal(todayActions({ hasBeans: true }).main.href, 'recipe-edit.html');
+  assert.equal(todayActions({ hasBeans: true, hasRecipes: true }).main.href, 'recipes.html');
+  assert.deepEqual(todayActions({ hasBeans: true, hasRecipes: true }).quick, []);
 });

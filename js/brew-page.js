@@ -182,6 +182,7 @@ function renderAdjust() {
   );
   $('iced').checked = adj.iced;
   const m = MOODS[adj.mood];
+  $('adjustNow').textContent = [cupsLabel(adj.cups), adj.iced ? 'アイス' : '', m?.label ?? ''].filter(Boolean).join('・');
   $('moodAim').textContent = m ? `狙い：${m.aim}` : '';
 }
 
@@ -352,13 +353,8 @@ function renderPlanBody() {
     planItem('挽き目', plan.grind?.setting ?? '', changed === 'grind'),
     planItem('目標時間', formatSec(plan.targetTotalSec)),
   );
-  const equipRows = [
-    ['グラインダー', eqName(plan.grind?.grinderId)],
-    ['ドリッパー', eqName(plan.equipment?.dripperId)],
-    ['フィルター', eqName(plan.equipment?.filterId)],
-    ['ケトル', eqName(plan.equipment?.kettleId)],
-  ].filter(([, v]) => v);
-  $('equip').replaceChildren(...equipRows.flatMap(([k, v]) => [el('dt', {}, k), el('dd', {}, v)]));
+  // 使う器具は1行にまとめる（登録してある名前だけで分かるので、種類の名前は付けない）
+  $('equip').textContent = [plan.grind?.grinderId, plan.equipment?.dripperId, plan.equipment?.filterId, plan.equipment?.kettleId].map(eqName).filter(Boolean).join('・');
   const notes = adjustNotes(plan);
   $('adjustNotes').hidden = !notes.length;
   $('adjustNotes').replaceChildren(...notes.map((t) => el('li', {}, t)));
@@ -408,7 +404,7 @@ function renderPrecheck(plan) {
             precheck = { ...precheck, [item.key]: e.target.checked };
           },
         }),
-        el('span', {}, el('strong', {}, label), el('span', { class: 'muted small precheck-hint' }, item.hint)),
+        el('span', {}, el('strong', {}, label), el('span', { class: 'visually-hidden' }, item.hint)),
       );
     }),
   );

@@ -75,27 +75,26 @@
           <select id="bean"></select>
           <span class="hint" id="beanNote"></span>
         </label>
-      </div>
-
-      <!-- 量・アイス（A6）と気分（F4） -->
-      <div class="card" id="adjustCard" hidden>
-        <h2>量と気分</h2>
-        <p class="label">量</p>
-        <div class="seg5" id="cupsSeg" role="group" aria-label="量"></div>
-        <label class="check-row adjust-ice">
-          <input type="checkbox" id="iced">
-          <span><strong>アイス（急冷）</strong><span class="muted small precheck-hint">湯量の4割を氷にして、サーバーに入れておきます</span></span>
-        </label>
-        <p class="label">気分</p>
-        <div class="seg5" id="moodSeg" role="group" aria-label="気分"></div>
-        <p class="hint" id="moodAim"></p>
+        <!-- 量・アイス（A6）と気分（F4）。今の選択を見出しに出して畳む（D-190） -->
+        <details class="sub-action" id="adjustCard" hidden>
+          <summary>量と気分<span class="muted sum-note" id="adjustNow"></span></summary>
+          <p class="label">量</p>
+          <div class="seg5" id="cupsSeg" role="group" aria-label="量"></div>
+          <label class="check-row adjust-ice">
+            <input type="checkbox" id="iced">
+            <span><strong>アイス（急冷）</strong><span class="muted small precheck-hint">湯量の4割を氷にして、サーバーに入れておきます</span></span>
+          </label>
+          <p class="label">気分</p>
+          <div class="seg5" id="moodSeg" role="group" aria-label="気分"></div>
+          <p class="hint" id="moodAim"></p>
+        </details>
       </div>
 
       <div class="card">
         <h2>計画</h2>
         <div class="plan-grid" id="plan"></div>
         <ul class="reason-list" id="adjustNotes" hidden></ul>
-        <dl id="equip"></dl>
+        <p class="muted" id="equip"></p>
       </div>
 
       <div class="card">
@@ -111,14 +110,10 @@
       <div class="card">
         <h2>準備チェック</h2>
         <div class="precheck" id="precheck"></div>
-        <p class="hint">済んだものを押します。押さなくてもスタートできます</p>
       </div>
 
-      <div class="card">
-        <h2>タイマーを使わないとき</h2>
-        <p class="muted">淹れ終わってから、使った器具と実際の数字を入れて、味の評価に進めます。</p>
-        <button class="btn block secondary" type="button" id="noTimer">タイマーを使わずに記録する</button>
-      </div>
+      <!-- 淹れ終わってから、使った器具と実際の数字を入れて評価に進む（D-189） -->
+      <button class="btn block secondary" type="button" id="noTimer">タイマーを使わずに記録する</button>
       <p><a id="editLink">このレシピを編集する</a></p>
       <p id="msg" role="status"></p>
 

@@ -53,16 +53,29 @@ function entryItem(e) {
 }
 
 function beanCard(a, open) {
+  const name = a.bean.name || '（銘柄なし）';
+  // 全部の豆を並べるときは、見出しに飲み頃の山だけを出して畳む（D-190）
   const card = el(
-    'section',
+    open ? 'section' : 'details',
     { class: 'card' },
-    el('h2', {}, a.bean.name || '（銘柄なし）'),
+    open
+      ? el('h2', {}, name)
+      : el(
+          'summary',
+          {},
+          el(
+            'span',
+            { class: 'sum-main' },
+            el('span', { class: 'sum-title' }, name),
+            el('span', { class: 'muted small sum-sub' }, a.peak ? `飲み頃の山 ${a.peak.label}（平均★${a.peak.mean}）` : `${a.cups}杯・山はもう少しで出ます`),
+          ),
+        ),
     el('p', { class: 'muted small' }, [a.bean.roastLevel, a.bean.roastDate ? `焙煎日 ${formatDateJa(a.bean.roastDate)}` : '', `${a.cups}杯（★あり ${a.rated}杯）`].filter(Boolean).join('・')),
     el('p', { class: a.peak ? '' : 'muted' }, a.line),
   );
   if (a.rated > 0) card.append(agingChart(a));
   const list = el('ol', { class: 'aging-list' }, ...a.entries.map(entryItem));
-  card.append(open ? el('div', {}, el('h3', { class: 'section-title' }, '杯ごとの記録（日数順）'), list) : el('details', {}, el('summary', {}, `杯ごとの記録（${a.entries.length}杯・日数順）`), list));
+  card.append(open ? el('div', {}, el('h3', {}, '杯ごとの記録（日数順）'), list) : el('details', { class: 'sub-action' }, el('summary', {}, `杯ごとの記録（${a.entries.length}杯・日数順）`), list));
   if (!isDemo() && !open) card.append(el('p', {}, el('a', { href: `bean.html?id=${encodeURIComponent(a.bean.id)}` }, 'この豆の画面を開く')));
   return card;
 }
@@ -96,16 +109,7 @@ async function render() {
     $('content').replaceChildren(el('section', { class: 'card' }, el('p', { class: 'muted' }, 'まだ記録はありません。焙煎日を入れた豆で淹れて★を付けると表示します。')));
     return;
   }
-  const peaks = all.filter((a) => a.peak);
-  const summary = el(
-    'section',
-    { class: 'card' },
-    el('h2', {}, '豆ごとの飲み頃の山'),
-    peaks.length
-      ? el('ul', { class: 'aging-list' }, ...peaks.map((a) => el('li', {}, el('p', {}, el('strong', {}, a.bean.name)), el('p', {}, `山 ${a.peak.label}（平均★${a.peak.mean}・${a.peak.n}杯）`))))
-      : el('p', { class: 'muted' }, `まだ山の出た豆はありません。同じ日数の区切りで★のある杯が2杯ずつたまると出ます。`),
-  );
-  $('content').replaceChildren(summary, intro, ...all.map((a) => beanCard(a, false)));
+  $('content').replaceChildren(...all.map((a) => beanCard(a, false)), intro);
 }
 
 registerServiceWorker();

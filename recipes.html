@@ -16,15 +16,17 @@
 </head>
 <body>
   <main class="with-bottom-bar">
-    <p class="crumb"><a href="./">ホーム</a></p>
     <h1>淹れる</h1>
-    <p class="muted">レシピを選んで「淹れる」を押すと、淹れる画面に進みます。タイマーを使わずに淹れたときは「タイマーなしで記録」から、使った器具と数字を入れて味の評価に進めます。</p>
 
     <div id="last"></div>
     <div id="list" aria-live="polite"><p class="muted">読み込み中…</p></div>
     <p id="msg" role="status"></p>
 
-    <p><a href="equipment.html">器具の登録・変更</a></p>
+    <section class="card nav-card">
+      <div class="list">
+        <a class="list-row" href="scan.html"><span class="list-row-main"><span class="list-row-title">QRを読む</span><span class="muted">キャニスター・共有されたレシピ</span></span></a>
+      </div>
+    </section>
 
     <div class="bottom-bar">
       <a class="btn block secondary" href="recipe-edit.html" id="newRecipe">＋ レシピを作る</a>

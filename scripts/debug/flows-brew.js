@@ -12,10 +12,13 @@ import { startServer, launch, loadFixture, collectErrors } from './pw-lib.js';
 
 const require = createRequire(import.meta.url);
 const { devices } = require('playwright');
-const PORT = 8093;
+const PORT = Number(process.env.PORT) || 8093;
 const IPHONE = (() => { const d = { ...devices['iPhone 13'] }; delete d.defaultBrowserType; return d; })();
 
-const want = process.argv.slice(2);
+const want = process.argv.slice(2).filter((a) => !a.startsWith('--'));
+// details だけは画面が多いので、--part=demo,320,1/2（データ・幅・分けた何番目）で分けて同時に回せる
+const [partData, partWidth, partShard] = (process.argv.find((a) => a.startsWith('--part='))?.slice(7) ?? '').split(',');
+const [shardNo, shardOf] = (partShard ?? '1/1').split('/').map(Number);
 const on = (name) => want.length === 0 || want.includes(name);
 const log = (kind, ...a) => console.log(`[${kind}]`, ...a);
 
@@ -441,11 +444,11 @@ async function wrappedCards() {
 
 // ---------------- 開いて見る部分（<details>） ----------------
 async function detailsAll() {
-  for (const fixture of ['demo', 'nasty']) {
-    for (const w of [320, 375]) {
+  for (const fixture of ['demo', 'nasty'].filter((f) => !partData || f === partData)) {
+    for (const w of [320, 375].filter((x) => !partWidth || x === Number(partWidth))) {
       const { ctx, page, errors } = await fresh({ fixture, viewport: { width: w, height: 700 }, time: new Date('2026-11-18T12:00:00+09:00') });
       const pages = await page.evaluate(async () => (await import('/scripts/debug/audit.js')).pagesWithIds({ every: true }));
-      for (const path of pages) {
+      for (const path of pages.filter((_, i) => i % shardOf === shardNo - 1)) {
         if (/scan\.html|storage-test/.test(path)) continue;
         await page.goto(`${base}/${path}`);
         await page.waitForTimeout(600);

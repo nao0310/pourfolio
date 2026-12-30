@@ -44,10 +44,10 @@ function recipeCard(recipe) {
       'div',
       { class: 'card-actions' },
       el('a', { class: 'btn', href: brewUrl(recipe.id) }, '淹れる'),
-      el('a', { class: 'btn secondary', href: `recipe-edit.html?id=${encodeURIComponent(recipe.id)}` }, '編集する'),
-      // タイマーを使わずに、淹れ終わってから記録して評価する（実績の確認をすぐ開く）
+      // タイマーを使わずに、淹れ終わってから記録して評価する（実績の確認をすぐ開く、D-189）
       el('a', { class: 'btn secondary', href: `${brewUrl(recipe.id)}&notimer=1` }, 'タイマーなしで記録'),
-      el('a', { class: 'btn secondary', href: `share.html?recipe=${encodeURIComponent(recipe.id)}` }, '共有・印刷'),
+      el('a', { href: `recipe-edit.html?id=${encodeURIComponent(recipe.id)}` }, '編集する'),
+      el('a', { href: `share.html?recipe=${encodeURIComponent(recipe.id)}` }, '共有・印刷'),
     ),
   );
 }
@@ -65,10 +65,10 @@ async function renderLast() {
     el(
       'div',
       { class: 'card last-card' },
-      el('h2', {}, '前回と同じで淹れる'),
-      el('div', {}, [recipe?.name ?? plan.name, bean?.name].filter(Boolean).join('　')),
+      el('h2', {}, '前回と同じ'),
+      el('div', { class: 'muted' }, [recipe?.name ?? plan.name, bean?.name].filter(Boolean).join('　')),
       el('div', { class: 'num-line' }, recipeSummary(plan)),
-      el('a', { class: 'btn block', href: 'brew.html?from=last' }, '前回と同じで淹れる'),
+      el('a', { class: 'btn secondary block', href: 'brew.html?from=last' }, '前回と同じで淹れる'),
     ),
   );
 }

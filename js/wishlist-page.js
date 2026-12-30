@@ -43,7 +43,7 @@ function resetForm() {
   editId = null;
   priceTable = [];
   showErrors({});
-  $('formTitle').textContent = '気になる豆を足す';
+  $('formTitle').textContent = '自分で入力して足す';
   $('save').textContent = '登録する';
   $('cancelEdit').hidden = true;
 }
@@ -60,6 +60,7 @@ $('pasteRead').addEventListener('click', () => {
   const filled = ['銘柄', p.country && '生産国', p.process && '精製', p.roastLevel && '焙煎度', p.priceJpy != null && '価格'].filter(Boolean);
   showMessage(`入れた項目：${filled.join('・')}。確かめて「${$('save').textContent}」を押してください`, 'ok', 'pasteMsg');
   $('pasteBox').open = false;
+  $('formBox').open = true;
   form.elements.name.scrollIntoView({ block: 'center', behavior: 'smooth' });
 });
 
@@ -77,6 +78,7 @@ form.addEventListener('submit', async (event) => {
     else await addWish(db, value);
     showToast(editId ? `「${value.name}」を直しました` : `「${value.name}」を足しました`);
     resetForm();
+    $('formBox').open = false;
     $('pasteText').value = '';
     $('pasteUrl').value = '';
     showMessage('', 'ok');
@@ -91,6 +93,7 @@ form.addEventListener('submit', async (event) => {
 
 $('cancelEdit').addEventListener('click', () => {
   resetForm();
+  $('formBox').open = false;
   showMessage('', 'ok');
 });
 
@@ -102,7 +105,8 @@ function startEdit(w) {
   $('formTitle').textContent = `「${w.name}」を直す`;
   $('save').textContent = '保存する';
   $('cancelEdit').hidden = false;
-  form.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  $('formBox').open = true;
+  $('formBox').scrollIntoView({ block: 'start', behavior: 'smooth' });
 }
 
 /** 買ったときに開く豆の登録画面（おすすめの焙煎度を添える） */
@@ -161,7 +165,7 @@ async function render() {
   $('openList').replaceChildren(
     ...(open.length
       ? open.map((w) => openRow(w, candOf.get(w.id)))
-      : [el('p', { class: 'muted' }, 'まだ気になる豆はありません。上の欄から登録すると表示します')]),
+      : [el('p', { class: 'muted' }, 'まだ気になる豆はありません。下から足すと表示します')]),
   );
   $('boughtTitle').textContent = `購入済み（${bought.length}）`;
   $('boughtBox').hidden = bought.length === 0;

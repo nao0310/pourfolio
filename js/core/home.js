@@ -182,3 +182,39 @@ export function icedHref({ pickHref = null, hasLast = false } = {}) {
 export function hotText({ maxC, line, placeName = '' }) {
   return `${placeName ? `${placeName}は、` : ''}今日の最高気温${maxC}℃の予報です（線は${line}℃）。氷に直接落とす急冷アイスなら、香りを残したまま冷たく飲めます。`;
 }
+
+/** ホームの「豆の飲み頃」に出す豆の数（残りは「豆と在庫」で見る） */
+export const HOME_BEANS = 3;
+
+/** 在庫アラートの1行の題「在庫アラート：マンデリン ほか1袋」 */
+export function alertTitle(rows = []) {
+  if (!rows.length) return '在庫アラート';
+  return `在庫アラート：${rows[0].bean.name}${rows.length > 1 ? ` ほか${rows.length - 1}袋` : ''}`;
+}
+
+/**
+ * ホームの「今日の1杯」のボタンの並べ方（D-190）。大きいボタンは必ず1つだけにする。
+ * - 主役：まだ使っていない提案 → おすすめ → 前回と同じ → （まだ淹れていない）レシピを選ぶ・豆を登録する
+ * - 残り（小さく並べる）：おすすめ・いつもの1杯・前回と同じ のうち、主役でなくて、行き先が重ならないもの
+ * どれも { href, what（豆の名前） } で受け取る。ない物は null
+ * @returns {{main:{kind:string, label:string, href:string, what?:string}, quick:{kind:string, label:string, href:string, what?:string}[]}}
+ */
+export function todayActions({ pending = null, pick = null, usual = null, last = null, hasBeans = false, hasRecipes = false } = {}) {
+  const all = [
+    pending && { kind: 'suggestion', label: '提案を入れて淹れる', ...pending },
+    pick && { kind: 'pick', label: 'おすすめで淹れる', ...pick },
+    last && { kind: 'last', label: '前回と同じで淹れる', ...last },
+  ].filter(Boolean);
+  if (!all.length) {
+    if (!hasBeans) return { main: { kind: 'add-bean', label: '豆を登録する', href: 'bean-edit.html' }, quick: [] };
+    return { main: hasRecipes ? { kind: 'recipes', label: 'レシピを選んで淹れる', href: 'recipes.html' } : { kind: 'new-recipe', label: 'レシピを作る', href: 'recipe-edit.html' }, quick: [] };
+  }
+  const [main] = all;
+  const short = { pick: 'おすすめ', usual: 'いつもの1杯', last: '前回と同じ' };
+  const quick = [];
+  for (const x of [pick && { kind: 'pick', ...pick }, usual && { kind: 'usual', ...usual }, last && { kind: 'last', ...last }]) {
+    if (!x || x.kind === main.kind || x.href === main.href || quick.some((q) => q.href === x.href)) continue;
+    quick.push({ ...x, label: short[x.kind] });
+  }
+  return { main, quick };
+}
