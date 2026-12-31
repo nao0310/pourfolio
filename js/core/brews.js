@@ -3,7 +3,7 @@
 // 後でレシピを直しても、過去の抽出は変わらない。
 
 import { parseNumber } from './beans.js';
-import { ratioOf, parseSec, formatSec } from './recipes.js';
+import { ratioOf, parseClock, formatSec } from './recipes.js';
 import { autoAdvance } from './timer.js';
 import { daysBetween } from './freshness.js';
 import { localYmd } from './format.js';
@@ -197,9 +197,9 @@ export function normalizeActualInput(input) {
   const tds = normalizeTds(input.tdsPct);
   if (tds.error) errors.tdsPct = tds.error;
 
-  let totalSec = typeof input.totalSec === 'number' ? input.totalSec : parseSec(input.totalSec);
+  let totalSec = typeof input.totalSec === 'number' ? input.totalSec : parseClock(input.totalSec);
   if (totalSec == null || Number.isNaN(totalSec) || totalSec <= 0 || totalSec > 3600) {
-    errors.totalSec = '総時間を「3:30」のように入れてください';
+    errors.totalSec = '総時間を入れてください（3:30 なら「330」）';
     totalSec = null;
   } else totalSec = Math.round(totalSec);
 

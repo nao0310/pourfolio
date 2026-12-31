@@ -47,6 +47,7 @@ function recipeCard(recipe) {
       // タイマーを使わずに、淹れ終わってから記録して評価する（実績の確認をすぐ開く、D-189）
       el('a', { class: 'btn secondary', href: `${brewUrl(recipe.id)}&notimer=1` }, 'タイマーなしで記録'),
       el('a', { href: `recipe-edit.html?id=${encodeURIComponent(recipe.id)}` }, '編集する'),
+      el('a', { href: `recipe-edit.html?copy=${encodeURIComponent(recipe.id)}` }, '写して作る'),
       el('a', { href: `share.html?recipe=${encodeURIComponent(recipe.id)}` }, '共有・印刷'),
     ),
   );
