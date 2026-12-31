@@ -51,6 +51,26 @@ export function parseSec(v) {
   return Number.isInteger(n) && n >= 0 ? n : NaN;
 }
 
+/**
+ * 時刻・長さの欄の読み取り（D-191）。iPhone の数字のキーボードには「:」がないので、数字だけの3桁以上は「分＋秒2桁」と読む。
+ * 「130」→1:30、「1030」→10:30、「45」→45秒、「90」→90秒。「1:30」「3分30秒」もそのまま読める。「175」のように秒が60以上なら NaN
+ */
+export function parseClock(v) {
+  const s = clean(v);
+  const m = /^(\d{1,3})(\d{2})$/.exec(s);
+  if (!m) return parseSec(s);
+  return Number(m[2]) < 60 ? Number(m[1]) * 60 + Number(m[2]) : NaN;
+}
+
+/** 打っている途中の文字に「:」を付ける。「130」→「1:30」、「1:305」→「13:05」。数字と「:」以外があればそのまま返す */
+export function typeClock(raw) {
+  const s = String(raw ?? '').normalize('NFKC');
+  if (!/^[\d:]*$/.test(s)) return s;
+  let d = s.replaceAll(':', '');
+  while (d.length > 3 && d.startsWith('0')) d = d.slice(1);
+  return d.length >= 3 ? `${d.slice(0, -2)}:${d.slice(-2)}` : d;
+}
+
 /** 流速（g/秒）。小数1桁。計算できなければ null */
 export function flowOf(addG, pourSec) {
   if (!(addG > 0) || !(pourSec > 0)) return null;
@@ -177,6 +197,73 @@ export function scalePoursToWater(pours, waterG) {
   return pours.map((p, i) => ({ ...p, toG: i === pours.length - 1 ? waterG : Math.round(p.toG * k) }));
 }
 
+const isNum = (n) => typeof n === 'number' && !Number.isNaN(n);
+/** 投と投の間が分からないときの間隔（秒） */
+const DEFAULT_GAP_SEC = 35;
+
+/**
+ * i投目の時刻を atSec にする。後ろの投も同じ分だけずらす（follow が false ならその投だけ）。
+ * @returns {{pours:object[], deltaSec:number}} deltaSec は目標の時間もずらすときの差
+ */
+export function movePour(pours, i, atSec, { follow = true } = {}) {
+  const before = pours[i]?.atSec;
+  const deltaSec = follow && isNum(before) && isNum(atSec) ? atSec - before : 0;
+  return {
+    pours: pours.map((p, j) => (j === i ? { ...p, atSec } : j > i && deltaSec && isNum(p.atSec) ? { ...p, atSec: p.atSec + deltaSec } : p)),
+    deltaSec,
+  };
+}
+
+/**
+ * 最後に1投足す。最後の投の量を半分ずつに分けるので、累計は湯量と合ったまま。時刻は直前の間隔だけあと。
+ * @returns {{pours:object[], deltaSec:number}} deltaSec は最後の注湯がどれだけ遅くなったか
+ */
+export function addPourAtEnd(pours) {
+  const last = pours.at(-1);
+  if (!last) return { pours: [{ atSec: 0, toG: null, style: '' }], deltaSec: 0 };
+  const prev = pours.at(-2);
+  const gap = isNum(last.atSec) && isNum(prev?.atSec) && last.atSec > prev.atSec ? last.atSec - prev.atSec : DEFAULT_GAP_SEC;
+  const from = isNum(prev?.toG) ? prev.toG : 0;
+  const split = isNum(last.toG) && last.toG > from ? { ...last, toG: Math.round((from + last.toG) / 2), pourSecManual: false } : last;
+  const added = { atSec: isNum(last.atSec) ? last.atSec + gap : null, toG: last.toG, style: last.style ?? '', pourSecManual: false };
+  return { pours: [...pours.slice(0, -1), split, added], deltaSec: gap };
+}
+
+/**
+ * i投目を消す。その量は次の投（最後の投なら前の投）に足すので、累計は湯量と合ったまま。
+ * 1投目を消したら、次の投が0秒から始まるように全体を前に寄せる
+ * @returns {{pours:object[], deltaSec:number}} deltaSec は最後の注湯がどれだけ早くなったか（0以下）
+ */
+export function removePour(pours, i) {
+  if (pours.length <= 1 || !pours[i]) return { pours, deltaSec: 0 };
+  const total = pours.at(-1);
+  const rest = pours.filter((_, j) => j !== i);
+  const endBefore = total.atSec;
+  if (i === 0 && isNum(pours[0].atSec) && isNum(rest[0].atSec)) {
+    const shift = rest[0].atSec - pours[0].atSec;
+    rest.forEach((p, j) => (rest[j] = isNum(p.atSec) ? { ...p, atSec: p.atSec - shift } : p));
+  }
+  // 量が変わった投の注ぐ秒数は計算し直す
+  const grown = i === pours.length - 1 ? i - 1 : i;
+  rest[grown] = { ...rest[grown], ...(i === pours.length - 1 ? { toG: total.toG } : {}), pourSecManual: false };
+  const endAfter = rest.at(-1).atSec;
+  return { pours: rest, deltaSec: isNum(endBefore) && isNum(endAfter) ? endAfter - endBefore : 0 };
+}
+
+/** 同じ名前がもうあれば「○○ 2」「○○ 3」のように番号を付ける（自動で入れる名前用） */
+export function uniqueRecipeName(name, recipes = []) {
+  const used = new Set(recipes.filter((r) => r && r.deletedAt == null).map((r) => clean(r.name)));
+  if (!used.has(clean(name))) return name;
+  let n = 2;
+  while (used.has(`${clean(name)} ${n}`)) n += 1;
+  return `${name} ${n}`;
+}
+
+/** 今あるレシピを写して作るときの入力（D-191）。お気に入りは外し、名前は「○○ のコピー」にする */
+export function copyRecipeState(recipe, recipes = []) {
+  return { ...recipeToState(recipe), name: uniqueRecipeName(`${clean(recipe.name)} のコピー`, recipes), favorite: false };
+}
+
 /** 何も入っていない新しいレシピの入力（雛形は4:6の標準） */
 export function newRecipeState(defaults = {}) {
   const doseG = defaults.doseG ?? 20;
@@ -264,10 +351,10 @@ export function normalizeRecipeInput(input) {
   const rawPours = Array.isArray(input.pours) ? input.pours : [];
   if (!rawPours.length) errors.pours = '注湯を1つ以上入れてください';
   rawPours.forEach((p, i) => {
-    const atSec = typeof p.atSec === 'number' ? p.atSec : parseSec(p.atSec);
+    const atSec = typeof p.atSec === 'number' ? p.atSec : parseClock(p.atSec);
     const toG = num(p.toG);
     if (atSec == null || Number.isNaN(atSec) || atSec < 0 || atSec > 3600) {
-      errors.pours ??= `${i + 1}投目の時間を「0:45」のように入れてください`;
+      errors.pours ??= `${i + 1}投目の時間を入れてください（0:45 なら「45」、1:30 なら「130」）`;
     }
     if (toG == null || Number.isNaN(toG) || toG <= 0) errors.pours ??= `${i + 1}投目の累計湯量を入れてください`;
     const style = Object.hasOwn(POUR_STYLES, p.style) ? p.style : '';
@@ -305,9 +392,9 @@ export function normalizeRecipeInput(input) {
     errors.pours = `最後の注湯の累計（${pours[pours.length - 1].toG}g）を湯量（${waterG}g）に合わせてください`;
   }
 
-  let targetTotalSec = typeof input.targetTotalSec === 'number' ? input.targetTotalSec : parseSec(input.targetTotalSec);
+  let targetTotalSec = typeof input.targetTotalSec === 'number' ? input.targetTotalSec : parseClock(input.targetTotalSec);
   if (targetTotalSec != null && (Number.isNaN(targetTotalSec) || targetTotalSec <= 0 || targetTotalSec > 3600)) {
-    errors.targetTotalSec = '目標時間を「3:30」のように入れてください';
+    errors.targetTotalSec = '目標の抽出時間を入れてください（3:30 なら「330」）';
     targetTotalSec = null;
   }
 

@@ -2,6 +2,7 @@
 // 利用者の入力は必ず textContent で入れる（innerHTML は使わない）
 import { splitPhrases } from './core/phrases.js';
 import { termById, termHref } from './core/glossary.js';
+import { parseClock, typeClock, formatSec } from './core/recipes.js';
 
 export const $ = (id) => document.getElementById(id);
 
@@ -117,31 +118,75 @@ export function frozenPill() {
   return el('span', { class: 'pill frozen' }, '冷凍中');
 }
 
+/** 欄を押したら中身を全部選ぶ。そのまま打てば置き換わる（元の数字の後ろに足されて 15 が 1520 にならないように） */
+function selectOnFocus(input) {
+  input.addEventListener('focus', () => {
+    // iPhone の Safari は、カーソルを置いたあとでないと選ばれない
+    setTimeout(() => document.activeElement === input && input.setSelectionRange(0, input.value.length), 0);
+  });
+}
+
+/**
+ * 時刻・長さの欄（D-191）。iPhone の数字のキーボードには「:」がないので、数字だけ打てば「:」が付くようにする（130 → 1:30）。
+ * 押すと中身を全部選ぶので、そのまま打てば置き換わる。離れたら「1:30」の形にそろえる
+ */
+export function bindClockInput(input) {
+  selectOnFocus(input);
+  input.addEventListener('input', () => {
+    const shown = typeClock(input.value);
+    if (shown === input.value) return;
+    const right = input.value.length - (input.selectionEnd ?? input.value.length); // カーソルの右にある文字の数は変えない
+    input.value = shown;
+    const at = Math.max(0, shown.length - right);
+    if (document.activeElement === input) input.setSelectionRange(at, at);
+  });
+  input.addEventListener('blur', () => {
+    const sec = parseClock(input.value);
+    if (sec != null && !Number.isNaN(sec)) input.value = formatSec(sec);
+  });
+}
+
 /**
  * ±ボタン付きの数字の入力欄。数字はほぼ打たずに±で直せるようにする（spec 8.2）。
- * @param {{id:string, label:string, unit?:string, step:number, decimals?:number, min?:number, max?:number,
- *          hint?:string, errorFor?:string, onValue:(n:number|null, raw:string)=>void}} opts
+ * clock を渡すと時刻の欄になる（値は秒、表示は「1:30」）。
+ * onValue は打つたびに、onCommit は打ち終わって欄を離れたとき（と±を押したとき）に1回呼ぶ
+ * @param {{id:string, label:string, unit?:string, step:number, decimals?:number, min?:number, max?:number, clock?:boolean, start?:number,
+ *          hint?:string, errorFor?:string, onValue?:(n:number|null, raw:string)=>void, onCommit?:(n:number|null, raw:string)=>void}} opts
+ *          start は、空の欄で±を押したときに入れる値
  * @returns {{node:HTMLElement, input:HTMLInputElement, set:(v:number|string|null)=>void, setStep:(n:number)=>void}}
  */
 export function stepperField(opts) {
-  const { id, label, unit = '', decimals = 0, min = -Infinity, max = Infinity, hint, errorFor, onValue } = opts;
+  const { id, label, unit = '', decimals = 0, min = -Infinity, max = Infinity, clock = false, start = null, hint, errorFor, onValue, onCommit } = opts;
   let step = opts.step;
+  let dirty = false; // 打ったあと、まだ onCommit を呼んでいない
   const input = el('input', { type: 'text', id, inputmode: decimals ? 'decimal' : 'numeric', autocomplete: 'off' });
-  const fmt = (n) => String(Number(n.toFixed(decimals)));
+  if (clock) bindClockInput(input);
+  else selectOnFocus(input);
+  const fmt = (n) => (clock ? formatSec(n) : String(Number(n.toFixed(decimals))));
   const read = () => {
+    if (clock) return parseClock(input.value);
     const s = input.value.normalize('NFKC').trim();
     if (s === '') return null;
     const n = Number(s);
     return Number.isFinite(n) ? n : NaN;
   };
+  const commit = (n) => {
+    dirty = false;
+    onCommit?.(n, input.value);
+  };
   const bump = (dir) => {
     const cur = read();
-    if (cur == null || Number.isNaN(cur)) return;
-    const next = Math.min(max, Math.max(min, Math.round((cur + dir * step) * 10 ** decimals) / 10 ** decimals));
+    if (Number.isNaN(cur) || (cur == null && start == null)) return;
+    const next = cur == null ? start : Math.min(max, Math.max(min, Math.round((cur + dir * step) * 10 ** decimals) / 10 ** decimals));
     input.value = fmt(next);
-    onValue(next, input.value);
+    onValue?.(next, input.value);
+    commit(next);
   };
-  input.addEventListener('input', () => onValue(read(), input.value));
+  input.addEventListener('input', () => {
+    dirty = true;
+    onValue?.(read(), input.value);
+  });
+  input.addEventListener('blur', () => dirty && commit(read()));
   const btn = (dir, text, name) => el('button', { type: 'button', class: 'step-btn', 'aria-label': `${label}を${name}`, onclick: () => bump(dir) }, text);
   const node = el(
     'div',
@@ -155,7 +200,7 @@ export function stepperField(opts) {
     node,
     input,
     set(v) {
-      if (document.activeElement === input) return; // 入力中の欄は書き換えない
+      if (document.activeElement === input && dirty) return; // 打っている途中の欄は書き換えない
       input.value = v == null || v === '' ? '' : typeof v === 'number' ? fmt(v) : String(v);
     },
     setStep(n) {

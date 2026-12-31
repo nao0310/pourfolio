@@ -278,21 +278,30 @@ details.sub-action { border-top: 1px solid var(--line); margin-top: 12px; paddin
 .step-btn:active { background: var(--accent); color: var(--accent-fg); }
 label.label { display: block; font-weight: 600; margin-bottom: 4px; }
 
-/* レシピの注湯の表（編集） */
-.pour-row { border-top: 1px solid var(--line); padding: 10px 0; }
+/* 見出しと±を1行に並べた欄（レシピの分量・注湯、D-191） */
+.line-fields > div:not([hidden]) { padding: 4px 0; }
+.line-fields > div > .stepper, .line-fields > div > div > .stepper, .line-fields > div > select { flex: 1; min-width: 0; }
+.line-fields > div:has(> .label), .line-fields > div > div { display: flex; flex-wrap: wrap; align-items: center; gap: 0 8px; }
+.line-fields .label { flex: 0 0 4.6rem; margin: 0; font-size: 0.95rem; }
+.line-fields .step-btn { flex: 0 0 48px; height: 48px; }
+.line-fields .stepper input { min-height: 48px; padding: 6px 4px; }
+.line-fields .stepper .with-unit > span { min-width: 1.2rem; }
+.line-fields .field-error { flex: 1 0 100%; }
+.line-fields .field-error:empty { display: none; }
+
+/* レシピの注湯（編集）：1投1行、押すと開く */
+.pour-row { border-top: 1px solid var(--line); }
 .pour-row:first-child { border-top: 0; }
-.pour-head { display: flex; justify-content: space-between; gap: 8px; font-weight: 600; }
-.pour-sec { margin-top: 6px; }
-/* 「注ぐ秒数」の見出しと±を1行に並べて、1投の高さを詰める（D-190） */
-.pour-sec > div { display: flex; align-items: center; gap: 8px; }
-.pour-sec .label { flex: 0 0 auto; margin: 0; font-size: 0.85rem; }
-.pour-sec .stepper { flex: 1; min-width: 0; }
-.pour-sec .step-btn { flex: 0 0 44px; height: 44px; font-size: 1.3rem; }
-.pour-sec .stepper input { min-height: 44px; font-size: 1.05rem; }
-.pour-sec .flow { display: block; margin-top: 2px; font-size: 0.9rem; }
-.pour-inputs { display: grid; grid-template-columns: 1fr 1fr 1.2fr auto; gap: 6px; align-items: end; margin-top: 4px; }
-.mini { display: flex; flex-direction: column; min-width: 0; font-size: 0.8rem; color: var(--muted); }
-.mini input, .mini select { min-height: 48px; padding: 6px 8px; font-size: 1rem; text-align: center; font-variant-numeric: tabular-nums; }
+.pour-row > summary { min-height: 52px; font-variant-numeric: tabular-nums; }
+.pour-row[open] { padding-bottom: 12px; }
+.pour-row[open] > summary { margin-bottom: 4px; }
+.pour-no { flex: 0 0 3.6rem; }
+.pour-at { flex: 0 0 3.2rem; }
+.pour-to { flex: 1; min-width: 0; }
+.pour-add { font-weight: 400; }
+.pour-row .flow { display: block; margin: 0 0 4px calc(4.6rem + 8px); font-size: 0.9rem; }
+.pour-row .small-btn { margin-top: 8px; }
+.follow-row { margin: 10px 0; font-size: 0.95rem; line-height: 1.4; }
 .icon-btn { width: 44px; height: 48px; border: 1px solid var(--line); border-radius: 10px; background: transparent; color: var(--muted); font-size: 1.3rem; cursor: pointer; }
 
 /* レシピの一覧 */

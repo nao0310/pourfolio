@@ -9,6 +9,13 @@ import {
   ratioOf,
   waterFromRatio,
   parseSec,
+  parseClock,
+  typeClock,
+  movePour,
+  addPourAtEnd,
+  removePour,
+  uniqueRecipeName,
+  copyRecipeState,
   formatSec,
   make46,
   makeBasic,
@@ -301,4 +308,67 @@ test('注ぐ秒数が次の注湯の時刻を越えるとエラー。空なら�
   assert.equal(r.value.pours[1].pourSec, 6);
   s.pours[2] = { ...s.pours[2], pourSec: 'abc' };
   assert.match(normalizeRecipeInput(s).errors.pours, /3投目の注ぐ秒数/);
+});
+
+test('時間の欄：数字だけでも「分＋秒2桁」と読む（iPhone の数字のキーボードには「:」がない、D-191）', () => {
+  assert.equal(parseClock('130'), 90);
+  assert.equal(parseClock('045'), 45);
+  assert.equal(parseClock('1030'), 630);
+  assert.equal(parseClock('１３０'), 90);
+  assert.equal(parseClock('45'), 45);
+  assert.equal(parseClock('90'), 90);
+  assert.equal(parseClock('5'), 5);
+  assert.equal(parseClock('0'), 0);
+  assert.equal(parseClock('1:30'), 90);
+  assert.equal(parseClock('3分30秒'), 210);
+  assert.equal(parseClock(''), null);
+  assert.ok(Number.isNaN(parseClock('175')));
+  assert.ok(Number.isNaN(parseClock('すぐ')));
+});
+
+test('時間の欄：打っている途中に「:」を付け、消すときも崩れない', () => {
+  assert.deepEqual(['1', '13', '130', '1:305'].map(typeClock), ['1', '13', '1:30', '13:05']);
+  assert.equal(typeClock('1:3'), '13'); // 1:30 から1文字消した
+  assert.equal(typeClock('0:451'), '4:51');
+  assert.equal(typeClock('3分30秒'), '3分30秒');
+  assert.equal(typeClock(''), '');
+});
+
+test('投の時刻を動かすと、後ろの投も同じ分だけずれる', () => {
+  const pours = [{ atSec: 0, toG: 40 }, { atSec: 45, toG: 90 }, { atSec: 90, toG: 150 }];
+  const r = movePour(pours, 1, 55);
+  assert.deepEqual(r.pours.map((p) => p.atSec), [0, 55, 100]);
+  assert.equal(r.deltaSec, 10);
+  const alone = movePour(pours, 1, 55, { follow: false });
+  assert.deepEqual(alone.pours.map((p) => p.atSec), [0, 55, 90]);
+  assert.equal(alone.deltaSec, 0);
+  assert.deepEqual(pours.map((p) => p.atSec), [0, 45, 90]); // 元の並びは変えない
+});
+
+test('投を足す・消すと、累計は湯量と合ったままになる', () => {
+  const pours = [{ atSec: 0, toG: 40 }, { atSec: 45, toG: 100 }, { atSec: 90, toG: 200, pourSec: 9, pourSecManual: true }];
+  const added = addPourAtEnd(pours);
+  assert.deepEqual(added.pours.map((p) => [p.atSec, p.toG]), [[0, 40], [45, 100], [90, 150], [135, 200]]);
+  assert.equal(added.deltaSec, 45);
+  assert.equal(added.pours[2].pourSecManual, false);
+  const last = removePour(added.pours, 3);
+  assert.deepEqual(last.pours.map((p) => [p.atSec, p.toG]), [[0, 40], [45, 100], [90, 200]]);
+  assert.equal(last.deltaSec, -45);
+  assert.deepEqual(removePour(pours, 1).pours.map((p) => [p.atSec, p.toG]), [[0, 40], [90, 200]]);
+  const first = removePour(pours, 0);
+  assert.deepEqual(first.pours.map((p) => [p.atSec, p.toG]), [[0, 100], [45, 200]]);
+  assert.equal(first.deltaSec, -45);
+  assert.equal(removePour([{ atSec: 0, toG: 200 }], 0).pours.length, 1);
+});
+
+test('写して作る：中身は同じで、名前に「のコピー」を付け、お気に入りは外す。同じ名前には番号を付ける', () => {
+  const { value } = normalizeRecipeInput({ ...newRecipeState({ doseG: 15 }), name: '朝の4:6', favorite: true, grindSetting: '24' });
+  const copy = copyRecipeState(value, [value]);
+  assert.equal(copy.name, '朝の4:6 のコピー');
+  assert.equal(copy.favorite, false);
+  const again = normalizeRecipeInput(copy);
+  assert.deepEqual(again.errors, {});
+  assert.deepEqual(again.value, { ...value, name: '朝の4:6 のコピー', favorite: false });
+  assert.equal(uniqueRecipeName('4:6メソッド', [{ name: '4:6メソッド' }, { name: '4:6メソッド 2' }]), '4:6メソッド 3');
+  assert.equal(uniqueRecipeName('4:6メソッド', [{ name: '4:6メソッド', deletedAt: 'x' }]), '4:6メソッド');
 });

@@ -3,10 +3,19 @@
 // ステップを仕上げるときに APP_VERSION と CHANGELOG の先頭を足す。上げ忘れは tests/version.test.js が見つける。
 // sw.js の一覧（npm run sw）にも番号が入り、更新の知らせに新しい番号を出す。
 
-export const APP_VERSION = '4.4';
+export const APP_VERSION = '4.5';
 
 /** 更新履歴（新しい順）。items は利用者向けの短い文で、2〜3個まで */
 export const CHANGELOG = Object.freeze([
+  {
+    version: '4.5',
+    date: '2026-12-31',
+    items: [
+      '時間は数字だけで入るようにしました。「130」と打つと 1:30 になります。「−」「＋」で5秒ずつ動かせ、後ろの投も一緒にずれます',
+      'レシピを作る画面を短くしました。注湯は1投1行で、押した投だけ開いて直せます',
+      'レシピの「写して作る」で、今あるレシピを少しだけ変えたレシピを作れます',
+    ],
+  },
   {
     version: '4.4',
     date: '2026-12-30',

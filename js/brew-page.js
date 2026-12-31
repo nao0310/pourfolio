@@ -56,7 +56,7 @@ import { createWakeLock } from './wake-lock.js';
 import { bestBrewForBean } from './core/today.js';
 import { handoverFor, handoverBrewHref, conditionsText, bestHead } from './core/handover.js';
 import { autosaveAfterChange } from './autosave-file.js';
-import { $, el, queryParam, showMessage, stepperField, showPageLoadError, showToast } from './ui.js';
+import { $, el, queryParam, showMessage, stepperField, bindClockInput, showPageLoadError, showToast } from './ui.js';
 import { isQuotaError, QUOTA_TEXT } from './core/errors.js';
 import { singleFlight } from './core/once.js';
 import { scrollToTop } from './layout.js';
@@ -689,6 +689,7 @@ function buildResultForm() {
     hint: '屈折計で測ったときだけ入れます。あとから評価の画面でも入れられます',
     errorFor: 'tdsPct',
   });
+  bindClockInput($('rTotal'));
   for (const id of ['rBean', 'rGrind', 'rTotal', 'rMemo']) $(id).addEventListener('input', onFormInput);
   $('rWaterId').addEventListener('change', onFormInput);
   $('rBean').addEventListener('change', () => {
